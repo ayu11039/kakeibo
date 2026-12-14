@@ -22,13 +22,10 @@ from flask import (
     jsonify,
     redirect,
     render_template,
-    jsonify,
     request,
     send_file,
     url_for,
 )
-from flask_wtf.csrf import CSRFProtect
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 # =====================================
 # 1. 基本設定
@@ -45,10 +42,12 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER"))
 if os.environ.get("RENDER"):
+    from werkzeug.middleware.proxy_fix import ProxyFix
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 # The hosted version requires a single-user HTTP Basic Auth gate and CSRF tokens.
 if app.config["REQUIRE_AUTH"]:
+    from flask_wtf.csrf import CSRFProtect
     CSRFProtect(app)
 
 @app.context_processor
@@ -2041,7 +2040,7 @@ def server_error(error):
     ), 500
 
 
-@app.get("/healthz")
+@app.route("/healthz")
 def healthz():
     try:
         with get_db() as conn:
