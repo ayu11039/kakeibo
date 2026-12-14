@@ -548,7 +548,7 @@ class KakeiboRegressionTests(unittest.TestCase):
     def test_stylesheet_cache_version_updated_on_pages(self):
         for name in ['index.html', 'manage.html', 'reports.html', 'transactions.html']:
             source = (ROOT / 'templates' / name).read_text(encoding='utf-8')
-            self.assertIn('20261214-v13-ux', source)
+            self.assertIn('20261214-v14-python-hosted', source)
 
     def test_aurora_background_has_reduced_motion_support(self):
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
