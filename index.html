@@ -199,7 +199,43 @@ document.addEventListener("submit",e=>{
 function exportCsv(){const rows=monthTx(month).filter(t=>(filters.kind==="all"||t.kind===filters.kind)&&(filters.category==="all"||t.category===filters.category)&&(filters.method==="all"||t.method===filters.method)&&(!filters.q||(t.category+" "+t.description).toLowerCase().includes(filters.q.toLowerCase())));const lines=[["日付","種別","カテゴリー","金額","支払方法","メモ"],...rows.map(t=>[t.date,t.kind==="income"?"収入":"支出",t.category,t.amount,t.method,t.description])];const csv="\uFEFF"+lines.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download(csv,"kakeibo-"+month+".csv","text/csv;charset=utf-8");notify("CSVを出力しました。")}
 function backupExport(){download(JSON.stringify({app:"kakeibo-pages",version:1,exportedAt:new Date().toISOString(),data:data},null,2),"kakeibo-backup-"+localDate(today)+".json","application/json");notify("バックアップを保存しました。")}
 function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-document.getElementById("restoreFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),d=parsed.data||parsed;if(!Array.isArray(d.transactions)||!Array.isArray(d.budgets)||!Array.isArray(d.reminders)||!Array.isArray(d.goals))throw new Error("形式");if(confirm("現在の家計簿データをバックアップ内容で置き換えます。事前に現在のデータもバックアップしてください。続けますか？")){data={transactions:d.transactions,budgets:d.budgets,reminders:d.reminders,goals:d.goals,customExpense:d.customExpense||[],customIncome:d.customIncome||[],customMethods:d.customMethods||[],prefs:d.prefs||{}};save();render();notify("バックアップを復元しました。")}}catch(err){notify("バックアップファイルを読み込めませんでした。",true)}e.target.value=""};reader.readAsText(file)});
+function convertLegacyBackup(parsed){
+ if(parsed&&parsed.app==="local-household-finance"&&parsed.tables){
+  const t=parsed.tables,required=["transactions","budgets","savings_goals","reminders","reminder_payments","custom_categories","custom_payment_methods"];
+  if(!required.every(k=>Array.isArray(t[k])))throw new Error("旧版バックアップの構成が正しくありません。");
+  const paidMap={};t.reminder_payments.forEach(x=>{if(Number(x.is_paid)===1){const k=String(x.reminder_id);paidMap[k]=paidMap[k]||[];paidMap[k].push(String(x.due_date))}});
+  const goals=t.savings_goals.map(x=>({id:String(x.id),title:String(x.title||""),target:num(x.target_amount),current:num(x.current_amount),targetDate:String(x.target_date||""),memo:String(x.memo||"")}));
+  t.reminders.forEach(x=>{if(Number(x.is_paid)===1){const k=String(x.id);paidMap[k]=paidMap[k]||[];if(x.due_date&&!paidMap[k].includes(String(x.due_date)))paidMap[k].push(String(x.due_date))}});
+  return {
+   transactions:t.transactions.map(x=>({id:String(x.id),kind:x.kind==="income"?"income":"expense",amount:num(x.amount),category:String(x.category||"その他"),description:String(x.description||""),date:String(x.transaction_date||""),method:String(x.payment_method||"現金"),sourceKey:x.source_reminder_id!=null&&x.source_due_date?String(x.source_reminder_id)+"|"+String(x.source_due_date):null})),
+   budgets:t.budgets.map(x=>({id:String(x.id),month:String(x.month),category:String(x.category||"全体"),amount:num(x.amount)})),
+   reminders:t.reminders.map(x=>({id:String(x.id),title:String(x.title||""),amount:num(x.amount),dueDate:String(x.due_date||""),method:String(x.payment_method||"現金"),category:String(x.category||"その他"),note:String(x.note||""),recurrence:String(x.recurrence||"none"),paidDates:paidMap[String(x.id)]||[]})),
+   goals:goals,
+   customExpense:t.custom_categories.filter(x=>x.kind==="expense").map(x=>String(x.name)),
+   customIncome:t.custom_categories.filter(x=>x.kind==="income").map(x=>String(x.name)),
+   customMethods:t.custom_payment_methods.map(x=>String(x.name)),
+   prefs:{}
+  };
+ }
+ return parsed&&parsed.data?parsed.data:parsed;
+}
+document.getElementById("restoreFile").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result),d=convertLegacyBackup(parsed);
+   if(!d||!Array.isArray(d.transactions)||!Array.isArray(d.budgets)||!Array.isArray(d.reminders)||!Array.isArray(d.goals))throw new Error("対応していないバックアップ形式です。");
+   const summary="収支 "+d.transactions.length+"件、予算 "+d.budgets.length+"件、支払予定 "+d.reminders.length+"件、貯金目標 "+d.goals.length+"件";
+   if(confirm("バックアップを読み込みます。\n"+summary+"\n現在のデータは置き換えられます。先に現在のデータもバックアップしてください。続けますか？")){
+    data={transactions:d.transactions,budgets:d.budgets,reminders:d.reminders,goals:d.goals,customExpense:d.customExpense||[],customIncome:d.customIncome||[],customMethods:d.customMethods||[],prefs:d.prefs||{}};
+    save();render();notify("バックアップを復元しました。");
+   }
+  }catch(err){notify("バックアップを読み込めませんでした："+(err&&err.message?err.message:"ファイル形式を確認してください。"),true)}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+});
 render();
 })();
 </script>
