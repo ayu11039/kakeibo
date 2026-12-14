@@ -1,0 +1,16 @@
+# Local databases and backups (never commit personal finance data)
+kakeibo.db
+kakeibo.db-*
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+kakeibo_before_restore_*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
