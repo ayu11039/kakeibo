@@ -35,6 +35,13 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build desktop app
         run: python -m PyInstaller --noconfirm --clean Kakeibo.spec
+      - name: Smoke test the frozen Windows EXE
+        shell: pwsh
+        run: |
+          $env:KAKEIBO_DB_PATH = Join-Path $env:TEMP "kakeibo-exe-smoke.db"
+          & "dist/Kakeibo/Kakeibo.exe" --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "Frozen EXE smoke test failed." }
+          Remove-Item $env:KAKEIBO_DB_PATH -ErrorAction SilentlyContinue
       - name: Add Windows guide and create ZIP
         shell: pwsh
         run: |
