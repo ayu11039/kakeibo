@@ -19,6 +19,15 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Compile Python files
-        run: python -m py_compile kakeibo.py wsgi.py
+        run: python -m py_compile kakeibo.py launcher.py wsgi.py smoke_test.py smoke_test_auth.py
+      - name: Run local Flask smoke test
+        run: python smoke_test.py
+      - name: Run hosted authentication and CSRF smoke test
+        env:
+          KAKEIBO_REQUIRE_AUTH: "true"
+          KAKEIBO_USERNAME: kakeibo-smoke-user
+          KAKEIBO_PASSWORD: kakeibo-smoke-password
+          KAKEIBO_SECRET_KEY: smoke-test-only-secret-key
+        run: python smoke_test_auth.py
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
