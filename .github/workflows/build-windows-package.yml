@@ -39,6 +39,7 @@ jobs:
           mkdir -p dist/kakeibo_ver15
           cp kakeibo.py launcher.py wsgi.py requirements.txt requirements-desktop.txt requirements-render.txt run.bat run_tests.bat setup_vscode.bat build_windows.bat Kakeibo.spec README.md README-WINDOWS.txt README-DEPLOY-WEB.md APPLY_GUIDE.txt TEST_RESULTS.txt render.yaml .gitignore smoke_test.py smoke_test_auth.py dist/kakeibo_ver15/
           cp -R templates static tests .vscode dist/kakeibo_ver15/
+          find dist -type d -name __pycache__ -prune -exec rm -rf {} +
           cd dist
           zip -r kakeibo_ver15_all_platforms_source.zip kakeibo_ver15
       - name: Upload source package
