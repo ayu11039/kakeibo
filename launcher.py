@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import os
 import socket
+import sys
 import threading
 import webbrowser
+from datetime import date
 
 from kakeibo import app, init_db
 
@@ -25,7 +27,38 @@ def find_available_port() -> int:
         return int(sock.getsockname()[1])
 
 
+def smoke_test() -> None:
+    """Exercise the frozen Flask templates and SQLite database without a server."""
+    init_db()
+    client = app.test_client()
+    for path in ("/", "/transactions", "/manage", "/reports", "/healthz"):
+        response = client.get(path)
+        assert response.status_code == 200, (path, response.status_code)
+
+    response = client.post(
+        "/save",
+        data={
+            "kind": "expense",
+            "amount": "2468",
+            "category": "食費",
+            "transaction_date": date.today().isoformat(),
+            "payment_method": "現金",
+            "description": "EXE smoke test",
+        },
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with __import__("kakeibo").get_db() as conn:
+        row = conn.execute("SELECT amount FROM transactions").fetchone()
+        assert row is not None and row["amount"] == 2468
+    print("Windows EXE smoke test passed: bundled templates and SQLite.")
+
+
 def main() -> None:
+    if "--smoke-test" in sys.argv[1:]:
+        smoke_test()
+        return
+
     init_db()
     port = find_available_port()
     url = f"http://{HOST}:{port}"
