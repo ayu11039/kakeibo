@@ -4,6 +4,22 @@
 
     let monthNavigationInProgress = false;
 
+    /* Attach a Flask-WTF CSRF token to every POST form in the hosted app. */
+    document.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "post") return;
+        const token = document.querySelector('meta[name="csrf-token"]')?.content;
+        if (!token) return;
+        let field = form.querySelector('input[name="csrf_token"]');
+        if (!field) {
+            field = document.createElement("input");
+            field.type = "hidden";
+            field.name = "csrf_token";
+            form.appendChild(field);
+        }
+        field.value = token;
+    }, true);
+
     /* The amount field uses a numeric keypad without number-input wheel steppers. */
     document.addEventListener("input", (event) => {
         const field = event.target.closest("#entry-amount");
