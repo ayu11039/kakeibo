@@ -1,35 +1,27 @@
-家計簿アプリ Ver.14 テスト結果
+家計簿アプリ Ver.15 テスト結果
 
-【自動テスト】
-・既存の回帰テスト：50件成功（GitHub Actions / Python 3.12）
-・Python構文チェック：kakeibo.py / wsgi.py 成功
-・依存ライブラリのインストール：成功
-・Jinjaテンプレートの主要画面描画：既存テストで確認
-・JavaScript構文チェック：前回のブラウザー版ではなく、Pythonテンプレートに含まれる既存JSを対象とする既存確認を維持
+【既存回帰テスト】
+・既存のテストスイート：50件
+・Python構文チェック：kakeibo.py / launcher.py / wsgi.py / smoke tests
+・Jinjaテンプレート：全テンプレートのコンパイルと主要画面表示
+・既存の収支、予算、支払予定、貯金目標、検索、CSV、バックアップの回帰確認
 
-【対象機能】
-・収支登録・編集・削除・再登録
-・月別集計、カレンダー、日別API
-・予算集計、前月予算コピー
-・支払予定の支払済み連動、二重登録防止、未払いへの復帰
-・独自カテゴリー・支払方法
-・検索条件とCSV出力
-・バックアップ出力・復元
-・画面レイアウト、レスポンシブCSS、ホームカスタマイズ
+【追加したスモークテスト】
+・実際のFlask test_clientでホーム／取引履歴／管理／年間レポート／healthzがHTTP 200
+・一時SQLiteに収支をPOSTし、ホーム反映とDB保存を確認
+・Basic認証なしでは401、認証ありでは表示可能
+・CSRFトークンなしのPOSTは拒否、正しいトークンのPOSTは成功
+・すべて一時ディレクトリ上のDBを利用し、個人データベースに接続しない
 
-【今回の公開準備】
-・SQLite保存先を環境変数 KAKEIBO_DB_PATH で変更可能
-・Render永続ディスクを想定したパス設定
-・Web公開時のBasic認証
-・Flask-WTF CSRF保護
-・/healthz ヘルスチェック
-・Windowsローカル用 requirements.txt と Render用 Gunicorn依存を分離
-・GitHub Actionsで構文チェック・回帰テストを自動実行
+【3形態の構成】
+・VS Code：.venv、setup_vscode.bat、.vscode launch/tasks
+・Windows EXE：PyInstaller one-folder build、LocalAppDataへのデータ保存
+・Web公開：Render Blueprint、Gunicorn、永続ディスク、Basic認証、CSRF
+・GitHub Actions：Python回帰／スモークテスト、Windows EXEビルド、ソースZIP作成
 
-【未実施事項・制約】
-・利用者のWindows / Microsoft Edgeでの実機操作確認
-・この会話から利用者のローカルSQLite実データを確認すること
-・Renderアカウントへの接続、有料サービス契約、実際のデプロイ
-・インターネット公開後の実運用バックアップ確認
+【未実施／環境依存】
+・利用者本人のWindows PCでの最終操作確認
+・Renderアカウント接続、Blueprintの作成、料金承認、実デプロイ
+・Render上へ実データを移行した後の利用者本人による件数・金額照合
 
-テストはGitHub Actionsの一時環境で実行しています。利用者の既存データベースは変更していません。
+テストは一時SQLiteデータベースを使用します。利用者の実データベースは変更していません。
