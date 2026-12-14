@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "家計簿 Flask（ローカル）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/kakeibo.py",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  ]
+}
