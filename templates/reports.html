@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年間レポート | 家計簿</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214-v13-ux') }}">
+    <script src="{{ url_for('static', filename='app.js', v='20261214-v13-ux') }}" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="app-sidebar" aria-label="メインメニュー">
+        <a class="brand sidebar-brand" href="{{ url_for('index') }}" aria-label="家計簿 ホーム">
+            <span class="brand-mark" aria-hidden="true">￥</span>
+            <span class="brand-name">家計簿</span>
+        </a>
+
+        <section class="sidebar-budget-card{% if sidebar_budget_remaining < 0 %} is-over{% endif %}"
+                 role="status" aria-label="今月の予算状況">
+            <div class="sidebar-budget-heading">
+                <span>今月の予算</span>
+                <span class="sidebar-budget-month">{{ now_month_label }}</span>
+            </div>
+            {% if sidebar_budget_summary.has_budget %}
+                <div class="sidebar-budget-label">{% if sidebar_budget_remaining < 0 %}予算を超過しています{% else %}あと使える金額{% endif %}</div>
+                <div class="sidebar-budget-value">
+                    {% if sidebar_budget_remaining < 0 %}¥{{ "{:,}".format(-sidebar_budget_remaining) }} 超過{% else %}¥{{ "{:,}".format(sidebar_budget_remaining) }}{% endif %}
+                </div>
+                <div class="sidebar-budget-track" aria-hidden="true">
+                    <span style="width: {{ sidebar_budget_summary.progress }}%"></span>
+                </div>
+                <div class="sidebar-budget-meta">
+                    <span>使用 {{ "{:,}".format(sidebar_budget_summary.used) }}円</span>
+                    <span>予算 {{ "{:,}".format(sidebar_budget_summary.total) }}円</span>
+                </div>
+            {% else %}
+                <div class="sidebar-budget-empty">
+                    <strong>予算が未設定です</strong>
+                    <a href="{{ url_for('manage_page') }}">予算を設定する →</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="sidebar-caption">メニュー</div>
+        <nav class="main-nav" aria-label="ページメニュー">
+            <a href="{{ url_for('index') }}">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span class="nav-copy"><strong>ホーム</strong></span>
+            </a>
+            <a href="{{ url_for('transactions_page') }}">
+                <span class="nav-icon" aria-hidden="true">↔</span>
+                <span class="nav-copy"><strong>取引履歴</strong></span>
+            </a>
+            <a href="{{ url_for('manage_page') }}">
+                <span class="nav-icon" aria-hidden="true">◷</span>
+                <span class="nav-copy"><strong>支払・予算管理</strong></span>
+            </a>
+            <a href="{{ url_for('reports_page') }}" class="active" aria-current="page">
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span class="nav-copy"><strong>年間レポート</strong></span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-footer-dot" aria-hidden="true"></span>
+            <span><strong>ローカル保存</strong><small>データはこのPC内で管理</small></span>
+        </div>
+    </aside>
+
+    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop"
+            aria-label="メニューを閉じる" tabindex="-1"></button>
+
+    <div class="main-area">
+        <header class="mobile-header">
+            <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+                    aria-label="メニューを開く" aria-controls="app-sidebar" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="mobile-brand" href="{{ url_for('index') }}" aria-label="家計簿 ホーム">
+                <span class="brand-mark" aria-hidden="true">￥</span>
+                <strong>家計簿</strong>
+            </a>
+        </header>
+
+<main>
+
+        <section class="page-heading">
+            <div>
+                <h1>年間レポート</h1>
+                <p>1年間の収入・支出を振り返ることができます。</p>
+            </div>
+        </section>
+
+        <section class="month-toolbar">
+            <div>
+                <h2>{{ year }}年</h2>
+            </div>
+
+            <form method="get" class="month-form">
+                <label for="year">表示する年</label>
+                <input id="year" name="year"
+                       type="number" min="2000" max="2100"
+                       value="{{ year }}">
+                <button class="button dark">表示</button>
+            </form>
+        </section>
+
+        <section class="summary-grid">
+            <article class="summary-card">
+                <span>年間収入</span>
+                <strong class="positive">
+                    ¥{{ "{:,}".format(annual_income) }}
+                </strong>
+            </article>
+
+            <article class="summary-card">
+                <span>年間支出</span>
+                <strong>
+                    ¥{{ "{:,}".format(annual_expense) }}
+                </strong>
+            </article>
+
+            <article class="summary-card balance-card">
+                <span>年間収支</span>
+                <strong>
+                    ¥{{ "{:,}".format(annual_balance) }}
+                </strong>
+            </article>
+
+            <article class="summary-card">
+                <span>対象年</span>
+                <strong>{{ year }}年</strong>
+            </article>
+        </section>
+
+        <section class="summary-grid annual-insight-grid">
+            <article class="summary-card">
+                <span>データがある月の平均支出</span>
+                <strong>¥{{ "{:,}".format(average_monthly_expense) }}</strong>
+                <small>{{ months_with_data }}か月分で計算</small>
+            </article>
+            <article class="summary-card">
+                <span>支出が最も多かった月</span>
+                <strong>{{ top_spending_month.month }}月</strong>
+                <small>¥{{ "{:,}".format(top_spending_month.expense) }}</small>
+                {% if not annual_income and not annual_expense %}<small>まだ取引がありません</small>{% endif %}
+            </article>
+            <article class="summary-card">
+                <span>前年の年間支出</span>
+                <strong>¥{{ "{:,}".format(previous_expense) }}</strong>
+                <small>{{ year - 1 }}年との比較</small>
+            </article>
+            <article class="summary-card">
+                <span>年間支出の前年差</span>
+                <strong class="{{ 'expense-text' if expense_change > 0 else 'positive' if expense_change < 0 else '' }}">
+                    {{ '+' if expense_change > 0 else '−' if expense_change < 0 else '' }}¥{{ "{:,}".format(expense_change|abs) }}
+                </strong>
+                <small>{{ '前年より増加' if expense_change > 0 else '前年より減少' if expense_change < 0 else '前年と同額' }}</small>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>年間カテゴリー別支出</h2>
+                </div>
+            </div>
+            {% if category_summary %}
+                <div class="annual-category-list">
+                    {% for item in category_summary %}
+                        <div class="annual-category-item">
+                            <div class="category-line">
+                                <span>{{ loop.index }}. {{ item.category }}</span>
+                                <strong>¥{{ "{:,}".format(item.total) }} <small>({{ item.percent }}%)</small></strong>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" data-width="{{ item.percent }}"></div></div>
+                            <small class="muted">{{ item.count }}件</small>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-message">この年の支出データはありません。</p>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>月別収支</h2>
+                </div>
+            </div>
+
+            <div class="year-chart">
+                {% for item in annual_data %}
+                    <div class="year-chart-column">
+                        <div class="year-bars">
+                            <div class="year-bar income-bar"
+                                 data-height="{{ item.income / annual_max * 100 }}"></div>
+
+                            <div class="year-bar expense-bar"
+                                 data-height="{{ item.expense / annual_max * 100 }}"></div>
+                        </div>
+
+                        <span>{{ item.month }}月</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="chart-legend">
+                <span><i class="legend-income"></i>収入</span>
+                <span><i class="legend-expense"></i>支出</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>月別明細</h2>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>月</th>
+                            <th class="amount-cell">収入</th>
+                            <th class="amount-cell">支出</th>
+                            <th class="amount-cell">収支</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in annual_data %}
+                            <tr>
+                                <td>{{ item.month }}月</td>
+                                <td class="amount-cell positive">
+                                    ¥{{ "{:,}".format(item.income) }}
+                                </td>
+                                <td class="amount-cell expense-text">
+                                    ¥{{ "{:,}".format(item.expense) }}
+                                </td>
+                                <td class="amount-cell">
+                                    ¥{{ "{:,}".format(item.balance) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+    </div><!-- /.main-area -->
+</div><!-- /.app-shell -->
+
+<script>
+document.querySelectorAll("[data-height]").forEach((bar) => {
+    const value = Number(bar.dataset.height);
+    if (Number.isFinite(value)) bar.style.height = Math.min(100, Math.max(0, value)) + "%";
+});
+document.querySelectorAll("[data-width]").forEach((bar) => {
+    const value = Number(bar.dataset.width);
+    if (Number.isFinite(value)) bar.style.width = Math.min(100, Math.max(0, value)) + "%";
+});
+</script>
+
+</body>
+</html>

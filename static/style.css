@@ -1,0 +1,4035 @@
+
+/* =========================================
+   家計簿 - Dashboard Design
+   ========================================= */
+
+:root {
+    --navy: #172943;
+    --navy-light: #2c4668;
+
+    --background: #f3f5f9;
+    --white: #ffffff;
+
+    --text: #263348;
+    --muted: #77859a;
+
+    --border: #e3e8ef;
+
+    --blue: #5c7bce;
+    --green: #279977;
+    --red: #d65f69;
+    --orange: #d79a50;
+
+    --saturday: #2778c6;
+    --saturday-bg: #eff7ff;
+
+    --sunday: #cc4d58;
+    --sunday-bg: #fff0f0;
+
+    --shadow: 0 4px 15px rgba(25, 45, 75, 0.045);
+    --radius: 11px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--background);
+
+    font-family:
+        "Yu Gothic UI",
+        "Meiryo",
+        "Hiragino Kaku Gothic ProN",
+        sans-serif;
+
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+
+/* =========================================
+   1. 全体・ヘッダー
+   ========================================= */
+
+.app-shell {
+    width: 100%;
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 0 23px;
+}
+
+main {
+    padding: 19px 0 24px;
+}
+
+.topbar {
+    min-height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.brand-mark {
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    color: white;
+    background: linear-gradient(135deg, #6d89dc, #405ca9);
+
+    border-radius: 10px;
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.brand strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+.brand small {
+    display: block;
+    margin-top: 2px;
+
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1.4px;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.main-nav a {
+    padding: 8px 12px;
+    border-radius: 7px;
+
+    color: #67758a;
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+.main-nav a:hover {
+    color: var(--navy);
+    background: #edf1f7;
+}
+
+.main-nav a.active {
+    color: #4261af;
+    background: #eaf0ff;
+    font-weight: 700;
+}
+
+.top-date {
+    color: #718096;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   2. ページタイトル
+   ========================================= */
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 15px;
+}
+
+.eyebrow,
+.section-kicker {
+    color: #8492a5;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.page-heading h1 {
+    margin: 4px 0 2px;
+
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* =========================================
+   3. ボタン
+   ========================================= */
+
+.button {
+    min-height: 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 13px;
+
+    border: none;
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    transition: background 0.18s, transform 0.18s;
+}
+
+.button:hover {
+    transform: translateY(-1px);
+}
+
+.button.primary {
+    color: white;
+    background: var(--blue);
+}
+
+.button.primary:hover {
+    background: var(--navy-light);
+}
+
+.button.dark {
+    color: white;
+    background: var(--navy);
+}
+
+.button.dark:hover {
+    background: var(--navy-light);
+}
+
+.button.outline {
+    color: #536b9c;
+    background: white;
+    border: 1px solid #dce3ed;
+}
+
+.button.outline:hover {
+    background: #f2f5fa;
+}
+
+
+/* =========================================
+   4. 月選択
+   ========================================= */
+
+.month-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 12px 16px;
+    margin-bottom: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: white;
+    box-shadow: var(--shadow);
+}
+
+.month-title h2 {
+    margin: 3px 0 0;
+    font-size: 17px;
+}
+
+.month-navigation {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.month-navigation form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.month-navigation input {
+    width: 145px;
+}
+
+.month-arrow {
+    width: 33px;
+    height: 33px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: white;
+    color: var(--blue);
+
+    font-size: 19px;
+}
+
+.month-arrow:hover {
+    background: #edf2fa;
+}
+
+
+/* =========================================
+   5. 入力フォーム
+   ========================================= */
+
+input,
+select {
+    width: 100%;
+    min-height: 37px;
+
+    padding: 7px 10px;
+
+    color: var(--text);
+    background: white;
+
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: #7b95df;
+    box-shadow: 0 0 0 3px rgba(92, 121, 210, 0.09);
+}
+
+input::placeholder {
+    color: #aab4c1;
+}
+
+.entry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.field label {
+    color: #526176;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   6. 収支サマリー
+   ========================================= */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 13px;
+}
+
+.summary-card {
+    min-width: 0;
+
+    padding: 13px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: white;
+    box-shadow: var(--shadow);
+}
+
+.summary-card > span {
+    display: block;
+    color: #7c899d;
+    font-size: 11px;
+}
+
+.summary-card strong {
+    display: block;
+
+    margin: 7px 0 2px;
+
+    font-size: clamp(19px, 1.7vw, 25px);
+    font-weight: 800;
+
+    letter-spacing: -0.4px;
+    overflow-wrap: anywhere;
+}
+
+.summary-card small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.balance-card {
+    color: white;
+    background: linear-gradient(135deg, #1b304c, #304c70);
+}
+
+.balance-card > span,
+.balance-card small {
+    color: #cbd6e4;
+}
+
+.balance-card strong {
+    color: white;
+}
+
+.positive {
+    color: var(--green);
+}
+
+.expense-text {
+    color: var(--red);
+}
+
+
+/* =========================================
+   7. ホームの2列配置
+   ========================================= */
+
+.dashboard-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.3fr)
+        minmax(320px, 0.7fr);
+
+    gap: 14px;
+    margin-bottom: 13px;
+}
+
+.secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+    margin-bottom: 13px;
+}
+
+
+/* =========================================
+   8. パネル
+   ========================================= */
+
+.panel {
+    min-width: 0;
+
+    padding: 16px;
+    margin-bottom: 13px;
+
+    background: white;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 13px;
+}
+
+.panel-heading h2 {
+    margin: 3px 0 0;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.sub-link {
+    color: #5674bd;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sub-link:hover,
+.text-button:hover,
+.edit-action:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   9. カレンダーの曜日
+   ========================================= */
+
+.calendar-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.calendar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-income,
+.legend-expense,
+.legend-reminder {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    border-radius: 50%;
+}
+
+.legend-income {
+    background: var(--green);
+}
+
+.legend-expense {
+    background: var(--red);
+}
+
+.legend-reminder {
+    background: var(--orange);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+}
+
+.calendar-head {
+    padding: 8px 2px;
+
+    color: #667387;
+    background: #f0f3f7;
+
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.calendar-head.saturday {
+    color: var(--saturday);
+    background: #e6f2ff;
+}
+
+.calendar-head.sunday {
+    color: var(--sunday);
+    background: #ffeded;
+}
+
+
+/* =========================================
+   10. カレンダーの日付
+   ========================================= */
+
+.calendar-cell {
+    min-width: 0;
+    min-height: 65px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 2px;
+    padding: 5px;
+
+    overflow: hidden;
+
+    color: var(--text);
+    background: white;
+
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+
+    text-align: left;
+    cursor: pointer;
+
+    transition: background 0.15s;
+}
+
+.calendar-cell:hover {
+    background: #edf2fc;
+}
+
+.calendar-cell:focus-visible {
+    outline: 2px solid #607bd0;
+    outline-offset: -2px;
+}
+
+.calendar-cell.blank {
+    background: #fafbfd;
+    cursor: default;
+}
+
+.calendar-cell.saturday {
+    background: var(--saturday-bg);
+}
+
+.calendar-cell.sunday {
+    background: var(--sunday-bg);
+}
+
+.calendar-cell.saturday:hover {
+    background: #e1efff;
+}
+
+.calendar-cell.sunday:hover {
+    background: #ffe4e5;
+}
+
+.calendar-cell strong {
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.calendar-cell.saturday strong {
+    color: var(--saturday);
+}
+
+.calendar-cell.sunday strong {
+    color: var(--sunday);
+}
+
+.calendar-cell small {
+    font-size: 9px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.calendar-cell.today {
+    box-shadow: inset 0 0 0 1.5px #7691dc;
+}
+
+.calendar-cell.today strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.income-text {
+    color: var(--green);
+}
+
+.reminder-dot {
+    color: var(--orange);
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.calendar-help {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+
+/* =========================================
+   11. カテゴリー別支出
+   ========================================= */
+
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.category-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.category-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 12px;
+}
+
+.category-line strong {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.bar-track {
+    width: 100%;
+    height: 7px;
+
+    overflow: hidden;
+
+    background: #edf0f5;
+    border-radius: 20px;
+}
+
+.bar-fill {
+    width: 0;
+    height: 100%;
+
+    background: linear-gradient(90deg, #5e7bd0, #91a8e9);
+    border-radius: inherit;
+
+    transition: width 0.35s ease;
+}
+
+.bar-fill.over-budget {
+    background: var(--red);
+}
+
+.category-share {
+    color: var(--muted);
+    font-size: 9px;
+    text-align: right;
+}
+
+
+/* =========================================
+   12. 支払予定・最近の取引
+   ========================================= */
+
+.schedule-row,
+.recent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.schedule-row:last-child,
+.recent-row:last-child {
+    border-bottom: none;
+}
+
+.schedule-info,
+.recent-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.schedule-info strong,
+.recent-info strong {
+    display: block;
+    font-size: 12px;
+}
+
+.schedule-info small,
+.recent-info small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.schedule-row > strong,
+.recent-row > strong {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   13. 前月比較
+   ========================================= */
+
+.comparison-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 11px 15px;
+    margin-bottom: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: white;
+}
+
+.comparison-strip > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comparison-strip strong {
+    font-size: 12px;
+}
+
+.comparison-strip small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.comparison-result {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.comparison-result.positive {
+    color: var(--green);
+}
+
+.comparison-result.negative {
+    color: var(--red);
+}
+
+.comparison-result.neutral {
+    color: var(--muted);
+}
+
+
+/* =========================================
+   14. ナビゲーション・検索
+   ========================================= */
+
+.filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 13px;
+}
+
+.filter-bar input {
+    flex: 1;
+    min-width: 130px;
+}
+
+.filter-bar select {
+    width: 150px;
+}
+
+.text-button {
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: #5674bd;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.edit-action,
+.delete-action {
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.edit-action {
+    color: #5372c0;
+}
+
+.delete-action {
+    color: #c76c74;
+}
+
+.inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+
+/* =========================================
+   15. テーブル
+   ========================================= */
+
+.table-wrap {
+    width: 100%;
+    max-height: 440px;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    padding: 10px;
+
+    color: #7c899c;
+    background: #f1f4f8;
+
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+}
+
+td {
+    padding: 11px 10px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 11px;
+}
+
+tbody tr:hover {
+    background: #fafbfd;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.amount-cell {
+    text-align: right;
+    font-weight: 750;
+}
+
+.actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.record-footer {
+    margin-top: 9px;
+    color: var(--muted);
+    text-align: right;
+    font-size: 10px;
+}
+
+.empty-cell {
+    padding: 25px;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* =========================================
+   16. 支払・予算管理ページ
+   ========================================= */
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.management-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.management-item:last-child {
+    border-bottom: none;
+}
+
+.progress-heading,
+.progress-footer,
+.management-item-top,
+.management-item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.progress-heading {
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+
+.progress-heading span {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.progress-footer {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.management-item-top > div strong {
+    display: block;
+    font-size: 12px;
+}
+
+.management-item-top small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.management-item-bottom {
+    margin-top: 8px;
+}
+
+.list-heading {
+    margin: 18px 0 5px;
+    font-size: 12px;
+}
+
+.savings-management-panel {
+    grid-column: 1 / -1;
+}
+
+.management-list {
+    margin-top: 17px;
+    border-top: 1px solid var(--border);
+}
+
+.progress-footer form {
+    margin: 0;
+}
+
+.savings-amounts {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.deposit-form {
+    display: flex;
+    gap: 7px;
+    margin-top: 9px;
+}
+
+.deposit-form input {
+    flex: 1;
+    min-width: 0;
+}
+
+.small-button {
+    min-height: 31px;
+    padding: 5px 10px;
+}
+
+.status-paid,
+.status-unpaid {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.status-paid {
+    color: #287b5e;
+    background: #eaf7f1;
+}
+
+.status-unpaid {
+    color: #ae783b;
+    background: #fff3e3;
+}
+
+
+/* =========================================
+   17. 年間レポート
+   ========================================= */
+
+.year-chart {
+    height: 260px;
+
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6px;
+
+    align-items: end;
+
+    padding-top: 12px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.year-chart-column {
+    height: 100%;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px;
+}
+
+.year-chart-column > span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.year-bars {
+    width: 100%;
+    height: 210px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+}
+
+.year-bar {
+    width: 37%;
+    height: 0;
+
+    border-radius: 4px 4px 0 0;
+    transition: height 0.3s ease;
+}
+
+.income-bar {
+    background: #77b89e;
+}
+
+.expense-bar {
+    background: #df9599;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 11px;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-income,
+.legend-expense {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.legend-income {
+    background: #77b89e;
+}
+
+.legend-expense {
+    background: #df9599;
+}
+
+.compact-summary .summary-card {
+    padding: 12px;
+}
+
+
+/* =========================================
+   18. ダイアログ
+   ========================================= */
+
+dialog {
+    width: min(450px, calc(100% - 24px));
+    max-height: 88vh;
+
+    padding: 0;
+    overflow-y: auto;
+
+    border: 0;
+    border-radius: 13px;
+
+    color: var(--text);
+    background: white;
+
+    box-shadow: 0 18px 60px rgba(15, 30, 55, 0.25);
+}
+
+dialog::backdrop {
+    background: rgba(17, 31, 51, 0.52);
+    backdrop-filter: blur(2px);
+}
+
+.dialog-inner {
+    padding: 21px;
+}
+
+.dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 17px;
+}
+
+.dialog-heading h2 {
+    margin: 3px 0 0;
+    font-size: 18px;
+}
+
+.close-dialog {
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #f0f2f6;
+    color: #6e7c90;
+
+    font-size: 21px;
+    line-height: 1;
+}
+
+.close-dialog:hover {
+    background: #e4e9f0;
+}
+
+.dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 16px;
+    padding-top: 13px;
+
+    border-top: 1px solid var(--border);
+}
+
+/* ダイアログ下部の「キャンセル」「保存する」は通常ボタンとして統一する。 */
+.dialog-actions .button {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 88px;
+    min-height: 36px;
+    height: auto;
+    padding: 7px 13px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.dialog-actions.left-actions {
+    justify-content: flex-start;
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.type-toggle label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 9px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: white;
+    cursor: pointer;
+}
+
+.type-toggle input {
+    width: auto;
+    min-height: auto;
+    accent-color: var(--blue);
+}
+
+
+/* =========================================
+   19. 日付詳細
+   ========================================= */
+
+#day-loading {
+    padding: 22px;
+}
+
+.day-section-title {
+    margin: 17px 0 6px;
+    padding-top: 11px;
+
+    border-top: 1px solid var(--border);
+
+    font-weight: 750;
+    font-size: 12px;
+}
+
+.day-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.day-entry-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.day-entry-info strong {
+    display: block;
+    font-size: 11px;
+}
+
+.day-entry-info small {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.day-entry form {
+    margin: 0;
+}
+
+.day-entry .positive,
+.day-entry .expense-text {
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.reminder-entry {
+    background: #fffdfa;
+}
+
+.empty-message {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+
+/* =========================================
+   20. エラー・メッセージ
+   ========================================= */
+
+.flash-list {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+.flash {
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.flash.success {
+    color: #287b5e;
+    background: #eaf7f1;
+    border: 1px solid #d0ecdf;
+}
+
+.flash.error {
+    color: #b34f57;
+    background: #fff0f0;
+    border: 1px solid #f2d4d6;
+}
+
+.empty-state {
+    padding: 20px 9px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.empty-state strong {
+    display: block;
+    color: #5d6b80;
+    font-size: 11px;
+}
+
+.empty-state p {
+    margin: 5px 0 0;
+    font-size: 10px;
+}
+
+.error-panel {
+    max-width: 600px;
+    margin: 70px auto;
+}
+
+.page-footer {
+    padding: 15px 0 5px;
+    color: #97a3b2;
+    text-align: center;
+    font-size: 10px;
+}
+
+
+/* =========================================
+   21. タブレット
+   ========================================= */
+
+@media (max-width: 1050px) {
+
+    .app-shell {
+        padding: 0 16px;
+    }
+
+    .main-nav {
+        gap: 1px;
+    }
+
+    .main-nav a {
+        padding: 7px 8px;
+        font-size: 11px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns:
+            minmax(0, 1.1fr)
+            minmax(280px, 0.9fr);
+    }
+}
+
+
+/* =========================================
+   22. スマートフォン
+   ========================================= */
+
+@media (max-width: 760px) {
+
+    .app-shell {
+        padding: 0 11px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 12px 0;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+
+        overflow-x: auto;
+        padding-bottom: 3px;
+    }
+
+    .main-nav a {
+        flex-shrink: 0;
+    }
+
+    main {
+        padding: 14px 0;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-heading h1 {
+        font-size: 22px;
+    }
+
+    .month-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .summary-card {
+        padding: 11px;
+    }
+
+    .summary-card strong {
+        font-size: 18px;
+    }
+
+    .dashboard-grid,
+    .secondary-grid,
+    .management-grid {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .savings-management-panel {
+        grid-column: auto;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .calendar-cell {
+        min-height: 56px;
+        padding: 3px;
+    }
+
+    .calendar-cell small {
+        font-size: 7px;
+    }
+
+    .filter-bar {
+        flex-wrap: wrap;
+    }
+
+    .filter-bar input {
+        flex-basis: 100%;
+    }
+
+    .filter-bar select {
+        flex: 1;
+        width: auto;
+    }
+
+    .comparison-strip {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .year-chart {
+        gap: 2px;
+        height: 215px;
+    }
+
+    .year-bars {
+        height: 170px;
+        gap: 1px;
+    }
+
+    .year-bar {
+        width: 43%;
+    }
+
+    .year-chart-column > span {
+        font-size: 8px;
+    }
+}
+
+
+/* =========================================
+   23. 小型スマートフォン
+   ========================================= */
+
+@media (max-width: 390px) {
+
+    .app-shell {
+        padding: 0 8px;
+    }
+
+    .summary-card {
+        padding: 9px;
+    }
+
+    .summary-card strong {
+        font-size: 16px;
+    }
+
+    .calendar-head {
+        font-size: 10px;
+    }
+
+    .calendar-cell {
+        min-height: 47px;
+        padding: 2px;
+    }
+
+    .calendar-cell strong {
+        font-size: 11px;
+    }
+
+    .calendar-cell small {
+        font-size: 6px;
+    }
+
+    .calendar-legend {
+        gap: 5px;
+    }
+
+    .calendar-legend span {
+        font-size: 8px;
+    }
+
+    .dialog-inner {
+        padding: 16px;
+    }
+
+}
+
+/* =========================================
+   24. 家計簿アップデート（予算・クイック登録）
+   ========================================= */
+.overview-tools-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 14px;
+    margin-bottom: 13px;
+}
+.overview-tools-grid .panel { margin-bottom: 0; }
+.budget-overview-amount {
+    margin: 5px 0 9px;
+    font-size: clamp(25px, 3vw, 34px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    overflow-wrap: anywhere;
+}
+.budget-overview-meta,
+.budget-overview-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.budget-track { height: 10px; margin: 9px 0 6px; }
+.budget-overview-footer small { color: #98a3b2; }
+.compact-empty { padding: 12px 5px 4px; }
+.compact-empty .button { margin-top: 7px; }
+.quick-entry-help { margin: -4px 0 11px; color: var(--muted); font-size: 11px; }
+.quick-category-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.quick-category-button {
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #dce4f0;
+    border-radius: 20px;
+    background: #f7f9fd;
+    color: #526b9e;
+    font-size: 11px;
+    font-weight: 700;
+}
+.quick-category-button:hover { background: #eaf0ff; border-color: #b9c8ed; }
+.quick-all-button { width: 100%; margin-top: 12px; }
+.upcoming-total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+}
+.upcoming-total-row strong { color: var(--text); font-size: 13px; }
+.recent-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.recent-actions form { margin: 0; }
+
+/* =========================================
+   25. 設定・バックアップ
+   ========================================= */
+.copy-budget-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 11px;
+}
+.copy-budget-form small { font-size: 10px; }
+.copy-budget-form button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.management-note {
+    margin: 7px 0 10px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+.warning-note { color: #a66d34; }
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.settings-grid .panel { margin-bottom: 13px; }
+.settings-add-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(110px, .65fr) auto;
+    align-items: end;
+    gap: 9px;
+}
+.custom-item-list { margin-top: 13px; border-top: 1px solid var(--border); }
+.custom-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 11px;
+}
+.custom-item-row small { margin-left: 5px; color: var(--muted); font-size: 9px; }
+.custom-item-row form { margin: 0; }
+.backup-panel { margin-bottom: 18px; }
+.backup-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
+.restore-form {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+}
+.restore-form .field { flex: 1; min-width: 220px; }
+.restore-form input[type="file"] { font-size: 11px; }
+.annual-insight-grid { margin-top: -1px; }
+.annual-category-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
+.annual-category-item { min-width: 0; }
+.annual-category-item .category-line strong small { color: var(--muted); font-size: 10px; font-weight: 500; }
+.annual-category-item > small { display: block; margin-top: 4px; text-align: right; }
+
+@media (max-width: 900px) {
+    .overview-tools-grid { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+    .settings-add-form { grid-template-columns: 1fr; }
+    .annual-category-list { grid-template-columns: 1fr; }
+    .restore-form { align-items: stretch; flex-direction: column; }
+    .restore-form .field { min-width: 0; }
+    .quick-category-list { gap: 6px; }
+    .quick-category-button { flex: 1 1 calc(50% - 6px); }
+}
+
+.overdue-label, .due-today-label {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 700;
+}
+.overdue-label { color: #a34b52; background: #fff0f0; }
+.due-today-label { color: #a66d34; background: #fff4e6; }
+
+
+/* =========================================
+   26. 左側サイドメニュー レイアウト
+   ========================================= */
+
+html, body {
+    min-height: 100%;
+}
+
+.app-shell {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    width: 252px;
+    height: 100vh;
+    min-height: 560px;
+    padding: 25px 15px 17px;
+    overflow-y: auto;
+    color: #f7f9fd;
+    background: var(--navy);
+    border-right: 1px solid rgba(255,255,255,.06);
+    box-shadow: 5px 0 22px rgba(22, 39, 63, .055);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 9px 20px;
+    color: #fff;
+}
+
+.sidebar-brand .brand-mark,
+.mobile-brand .brand-mark {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    color: #fff;
+    background: linear-gradient(135deg, #7d9bec, #4f6ec4);
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.sidebar-brand .brand-copy strong {
+    display: block;
+    color: #fff;
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.sidebar-brand .brand-copy small {
+    display: block;
+    margin-top: 3px;
+    color: #9daec7;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+.sidebar-caption {
+    margin: 17px 11px 10px;
+    color: #8396b2;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.main-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    order: 0;
+    width: 100%;
+    gap: 6px;
+}
+
+.main-nav a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 54px;
+    padding: 8px 10px;
+    color: #c3cede;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    white-space: normal;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.main-nav a:hover {
+    color: #fff;
+    background: rgba(255,255,255,.075);
+}
+
+.main-nav a.active {
+    color: #fff;
+    background: #2b456b;
+    border-color: rgba(151,177,232,.14);
+    box-shadow: inset 3px 0 0 #8eabf4;
+}
+
+.nav-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    color: #d6e0f1;
+    background: rgba(255,255,255,.075);
+    border-radius: 9px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.main-nav a.active .nav-icon {
+    color: #fff;
+    background: var(--blue);
+}
+
+.nav-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nav-copy strong {
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.nav-copy small {
+    color: #91a3bd;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1.3;
+}
+
+.main-nav a.active .nav-copy small {
+    color: #bdccef;
+}
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 15px 9px 2px;
+    border-top: 1px solid rgba(255,255,255,.11);
+}
+
+.sidebar-footer-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    background: #57c49a;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(87,196,154,.12);
+}
+
+.sidebar-footer strong,
+.sidebar-footer small {
+    display: block;
+}
+
+.sidebar-footer strong {
+    color: #e4ebf5;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.sidebar-footer small {
+    margin-top: 2px;
+    color: #91a3bd;
+    font-size: 9px;
+}
+
+.main-area {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.content-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 57px;
+    padding: 0 30px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.storage-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #8491a3;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.storage-indicator i {
+    width: 7px;
+    height: 7px;
+    background: #43ae86;
+    border-radius: 50%;
+}
+
+.main-area main {
+    width: 100%;
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 25px 30px 38px;
+}
+
+.mobile-header,
+.sidebar-backdrop {
+    display: none;
+}
+
+.error-shell {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 23px;
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+    .app-shell {
+        grid-template-columns: 224px minmax(0, 1fr);
+    }
+    .sidebar {
+        width: 224px;
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+    .main-area main {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+    .content-topbar {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+@media (max-width: 760px) {
+    .app-shell {
+        display: block;
+        min-height: 100vh;
+        padding: 0;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(82vw, 286px);
+        height: 100vh;
+        min-height: 0;
+        padding: 22px 15px 17px;
+        transform: translateX(-105%);
+        transition: transform .22s ease;
+        z-index: 120;
+    }
+
+    body.sidebar-open .sidebar {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 110;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: rgba(13, 25, 43, .42);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    body.sidebar-open .sidebar-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .mobile-header {
+        position: sticky;
+        top: 0;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 58px;
+        padding: 8px 14px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-toggle {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        padding: 9px;
+        border: 1px solid #e2e7ef;
+        border-radius: 9px;
+        background: #fff;
+    }
+
+    .sidebar-toggle span {
+        display: block;
+        width: 18px;
+        height: 2px;
+        background: #31445f;
+        border-radius: 2px;
+    }
+
+    .mobile-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text);
+    }
+
+    .mobile-brand strong {
+        font-size: 14px;
+    }
+
+    .content-topbar {
+        display: none;
+    }
+
+    .main-area main {
+        max-width: none;
+        padding: 15px 13px 30px;
+    }
+}
+
+@media (max-width: 390px) {
+    .mobile-header {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+    .main-area main {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar-backdrop,
+    .main-nav a {
+        transition: none !important;
+    }
+}
+
+
+/* =========================================
+   27. 読みやすさ・ホーム画面の仕上げ
+   ========================================= */
+:root {
+    --text: #202d40;
+    --muted: #68778d;
+    --border: #dfe5ed;
+}
+
+body {
+    font-family: "Yu Gothic UI", "Meiryo UI", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    letter-spacing: .01em;
+}
+
+.page-heading h1 { font-size: 27px; line-height: 1.35; }
+.page-heading p { font-size: 13px; }
+.panel-heading h2 { font-size: 17px; line-height: 1.45; }
+.section-kicker, .eyebrow { font-size: 10px; letter-spacing: 1.35px; }
+.summary-card > span { font-size: 12px; }
+.summary-card small { font-size: 11px; }
+.sub-link { font-size: 12px; }
+.storage-indicator { font-size: 11px; }
+.nav-copy strong { font-size: 13px; }
+.nav-copy small { font-size: 9px; }
+.mobile-brand { gap: 9px; font-size: 15px; }
+
+/* 円グラフと金額一覧 */
+.category-panel { display: flex; flex-direction: column; }
+.donut-chart-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 0 10px;
+}
+.category-donut {
+    display: block;
+    width: min(100%, 188px);
+    height: auto;
+    overflow: visible;
+}
+.donut-track {
+    fill: none;
+    stroke: #edf1f6;
+    stroke-width: 18;
+}
+.donut-segment {
+    fill: none;
+    stroke-linecap: butt;
+    transition: stroke-dasharray .25s ease, stroke-dashoffset .25s ease;
+}
+.donut-center-label {
+    fill: #718096;
+    font-size: 9px;
+    text-anchor: middle;
+    font-weight: 600;
+}
+.donut-center-value {
+    fill: #25344a;
+    font-size: 11px;
+    font-weight: 800;
+    text-anchor: middle;
+}
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid #edf0f4;
+}
+.category-item {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto 48px;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 7px 1px;
+    border-bottom: 1px solid #edf0f4;
+}
+.category-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--category-color, #5877c9);
+}
+.category-name {
+    min-width: 0;
+    color: #344258;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.category-amount {
+    color: #26364c;
+    font-size: 13px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.category-item .category-share {
+    color: #748197;
+    font-size: 11px;
+    text-align: right;
+    white-space: nowrap;
+}
+.category-panel > .sub-link { align-self: flex-start; margin-top: 13px; }
+
+/* カレンダー見出し内の前月・翌月移動 */
+.calendar-panel-heading { align-items: flex-start; }
+.calendar-heading-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+}
+.calendar-month-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 5px;
+    border: 1px solid #e4e9f0;
+    border-radius: 9px;
+    background: #fafbfd;
+}
+.calendar-month-nav a {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    color: #4f6caf;
+    background: #fff;
+    border: 1px solid #e3e8f0;
+    border-radius: 7px;
+    font-size: 20px;
+    line-height: 1;
+    transition: background .15s ease, border-color .15s ease;
+}
+.calendar-month-nav a:hover {
+    background: #edf2fc;
+    border-color: #cbd6ee;
+}
+.calendar-month-nav span {
+    min-width: 88px;
+    color: #3e4d63;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: center;
+    white-space: nowrap;
+}
+.calendar-legend { font-size: 10px; }
+.calendar-help { font-size: 11px; }
+
+/* 収支登録ダイアログ：PCでは2列にして保存・キャンセルを常時見やすく */
+#transaction-dialog {
+    width: min(570px, calc(100% - 24px));
+    max-width: 570px;
+    max-height: min(90dvh, 760px);
+    overflow: hidden;
+}
+#transaction-dialog .dialog-inner {
+    max-height: min(90dvh, 760px);
+    overflow-y: auto;
+    padding: 22px 24px 18px;
+}
+#transaction-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 11px 14px;
+}
+#transaction-form .field { min-width: 0; gap: 5px; }
+#transaction-form .field label { font-size: 13px; }
+#transaction-form input,
+#transaction-form select { min-height: 40px; font-size: 14px; }
+#transaction-form .transaction-kind-field,
+#transaction-form .transaction-description-field,
+#transaction-form .transaction-dialog-actions { grid-column: 1 / -1; }
+#transaction-form .transaction-kind-field { margin-bottom: 1px; }
+#transaction-form .type-toggle label { min-height: 39px; font-size: 14px; }
+#transaction-form .type-toggle input { width: auto; min-height: auto; padding: 0; }
+#transaction-form .dialog-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 3px;
+    padding: 12px 0 4px;
+    background: #fff;
+}
+#transaction-form .dialog-actions .button {
+    min-width: 104px;
+    min-height: 40px;
+    font-size: 13px;
+}
+
+/* サブ画面や入力欄も読みやすいサイズに統一 */
+.field label { font-size: 13px; }
+input, select { font-size: 14px; }
+.calendar-head { font-size: 12px; }
+.calendar-cell strong { font-size: 13px; }
+.calendar-cell small { font-size: 10px; }
+.schedule-info small, .recent-info small { font-size: 11px; }
+.empty-state strong { font-size: 13px; }
+.empty-state p { font-size: 12px; }
+
+@media (max-width: 760px) {
+    .calendar-panel-heading { flex-wrap: wrap; }
+    .calendar-heading-tools {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+    #transaction-dialog { width: calc(100% - 18px); max-height: 92dvh; }
+    #transaction-dialog .dialog-inner { max-height: 92dvh; padding: 18px 17px 14px; }
+    #transaction-form { gap: 10px 11px; }
+    #transaction-form .field label { font-size: 12px; }
+    #transaction-form input, #transaction-form select { min-height: 39px; padding: 7px 8px; }
+    #transaction-form .dialog-actions { bottom: 0; }
+}
+
+@media (max-width: 390px) {
+    .category-item { grid-template-columns: 9px minmax(0, 1fr) auto 40px; gap: 6px; }
+    .category-name, .category-amount { font-size: 12px; }
+    .category-item .category-share { font-size: 10px; }
+    .calendar-month-nav { gap: 4px; }
+    .calendar-month-nav span { min-width: 76px; font-size: 11px; }
+    #transaction-dialog .dialog-inner { padding: 15px 13px 12px; }
+    #transaction-form { grid-template-columns: 1fr; gap: 9px 8px; }
+    #transaction-form .dialog-actions .button { min-width: 92px; padding: 7px 9px; }
+}
+
+
+/* =========================================
+   Ver.6: balanced layout and quiet neutral palette
+   ========================================= */
+:root {
+    --navy: #263646;
+    --navy-light: #3b4e62;
+    --background: #f4f6f8;
+    --white: #ffffff;
+    --text: #263545;
+    --muted: #6f7c8b;
+    --border: #e2e7ed;
+    --blue: #526e89;
+    --green: #347c68;
+    --red: #bd6269;
+    --orange: #b9854c;
+    --saturday: #5c7e9b;
+    --saturday-bg: #f2f6f9;
+    --sunday: #b66d73;
+    --sunday-bg: #fbf4f4;
+    --shadow: 0 3px 12px rgba(35, 51, 68, .045);
+    --radius: 13px;
+}
+
+html { background: var(--background); }
+body {
+    color: var(--text);
+    background: var(--background);
+    font-family: "Yu Gothic UI", "Meiryo UI", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    letter-spacing: .01em;
+}
+
+/* サイドバーとブランド */
+.sidebar {
+    background: var(--navy);
+    border-right: 1px solid rgba(255,255,255,.06);
+    box-shadow: 5px 0 22px rgba(25, 39, 54, .045);
+}
+.sidebar-brand {
+    min-height: 62px;
+    padding: 3px 9px 22px;
+    gap: 11px;
+}
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    color: #fff;
+    background: #526b84;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 11px;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+}
+.sidebar-brand .brand-name {
+    display: inline-block;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .025em;
+    line-height: 1.35;
+}
+.sidebar-caption {
+    margin: 13px 11px 9px;
+    color: #aab6c3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.main-nav { gap: 5px; }
+.main-nav a {
+    min-height: 52px;
+    color: #d0d8e1;
+    border-radius: 9px;
+    transition: background .14s ease, color .14s ease;
+}
+.main-nav a:hover {
+    color: #fff;
+    background: rgba(255,255,255,.07);
+}
+.main-nav a.active {
+    color: #fff;
+    background: #35495e;
+    border-color: rgba(255,255,255,.07);
+    box-shadow: inset 3px 0 0 #a9bacb;
+}
+.nav-icon {
+    color: #dbe2e9;
+    background: rgba(255,255,255,.075);
+}
+.main-nav a.active .nav-icon {
+    color: #fff;
+    background: #526b84;
+}
+.nav-copy strong { font-size: 13px; }
+.nav-copy small { display: none; }
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 15px;
+}
+.sidebar-footer strong { font-size: 11px; }
+.sidebar-footer small { font-size: 10px; }
+
+/* ロゴはスマートフォンの上部にも同じ形で表示 */
+.mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+}
+.mobile-brand .brand-mark {
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+    color: #42596f;
+    background: #e9eef3;
+    border-color: #dce4eb;
+    border-radius: 9px;
+    font-size: 16px;
+}
+.mobile-brand strong {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .025em;
+}
+
+/* メイン領域の余白と見出し */
+.main-area main {
+    width: 100%;
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 30px 34px 48px;
+}
+.page-heading {
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+.page-heading h1 {
+    margin: 0 0 4px;
+    color: #263545;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -.025em;
+}
+.page-heading p {
+    margin: 0;
+    color: #6f7c8b;
+    font-size: 13px;
+}
+.button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: background .14s ease, border-color .14s ease;
+}
+.button:hover { transform: none; }
+.button.primary {
+    color: #fff;
+    background: #526e89;
+}
+.button.primary:hover { background: #435c75; }
+.button.dark { color: #fff; background: #34475b; }
+.button.dark:hover { background: #26394c; }
+.button.outline {
+    color: #4b647d;
+    border-color: #d8e0e8;
+    background: #fff;
+}
+.button.outline:hover { background: #f4f6f8; }
+.sub-link, .text-button { color: #536f89; }
+
+/* 表示月の切り替え */
+.month-toolbar {
+    min-height: 66px;
+    padding: 12px 17px;
+    margin-bottom: 15px;
+    border-color: var(--border);
+    border-radius: 12px;
+    box-shadow: none;
+}
+.month-title h2 {
+    margin: 0;
+    color: #2b3a4b;
+    font-size: 19px;
+    font-weight: 800;
+}
+.month-arrow {
+    color: #526e89;
+    border-radius: 8px;
+    transition: none !important;
+}
+.month-arrow:hover { background: #eef2f5; }
+.month-navigation form { gap: 7px; }
+.month-navigation input { min-height: 37px; }
+
+/* サマリーカードを同じ高さ・同じトーンに統一 */
+.summary-grid {
+    gap: 13px;
+    margin-bottom: 16px;
+}
+.summary-card {
+    min-height: 116px;
+    padding: 17px 18px;
+    border-color: #e4e8ed;
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+}
+.summary-card > span { color: #687789; font-size: 12px; font-weight: 650; }
+.summary-card strong {
+    margin: 8px 0 4px;
+    color: #2b3a4b;
+    font-size: clamp(21px, 1.75vw, 26px);
+    font-weight: 800;
+    letter-spacing: -.025em;
+    font-variant-numeric: tabular-nums;
+}
+.summary-card small { color: #7b8795; font-size: 11px; }
+.balance-card {
+    color: var(--text);
+    background: #edf2f6;
+    border-color: #e0e7ed;
+    border-left: 3px solid #69839b;
+}
+.balance-card > span, .balance-card small { color: #68798b; }
+.balance-card strong { color: #26394b; }
+.positive { color: var(--green); }
+.expense-text { color: var(--red); }
+
+/* 予算・クイック登録と各パネルの間隔 */
+.overview-tools-grid {
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.dashboard-grid {
+    grid-template-columns: minmax(0, 1.22fr) minmax(310px, .78fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.secondary-grid {
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.panel {
+    padding: 19px;
+    margin-bottom: 0;
+    border-color: #e4e8ed;
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+}
+.panel-heading {
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+.panel-heading h2 {
+    margin: 0;
+    color: #2d3c4d;
+    font-size: 17px;
+    font-weight: 800;
+}
+.quick-entry-help { color: #778493; font-size: 12px; }
+.quick-category-list { gap: 8px; }
+.quick-category-button {
+    min-height: 36px;
+    padding: 7px 12px;
+    color: #536a80;
+    background: #f5f7f9;
+    border-color: #e1e7ed;
+    font-size: 12px;
+}
+.quick-category-button:hover {
+    color: #344d66;
+    background: #edf1f4;
+    border-color: #cfd9e2;
+}
+.bar-track { background: #edf0f3; }
+.bar-fill { background: #7189a0; }
+.bar-fill.over-budget { background: var(--red); }
+.budget-overview-amount { font-variant-numeric: tabular-nums; }
+.budget-overview-meta, .budget-overview-footer { font-size: 11px; }
+
+/* カレンダーとカテゴリー内訳 */
+.calendar-panel-heading { align-items: flex-start; }
+.calendar-heading-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+}
+.calendar-month-nav {
+    background: #f7f8fa;
+    border-color: #e4e8ed;
+    border-radius: 9px;
+}
+.calendar-month-nav a {
+    color: #526e89;
+    border-color: #e2e7ec;
+    border-radius: 7px;
+    transition: none !important;
+}
+.calendar-month-nav a:hover {
+    background: #edf1f4;
+    border-color: #d4dde5;
+}
+.calendar-month-nav span { color: #3e4d5d; font-size: 13px; }
+.calendar-head { color: #667587; background: #f5f7f9; }
+.calendar-head.saturday { color: #527994; background: #f0f5f8; }
+.calendar-head.sunday { color: #a9666d; background: #faf2f2; }
+.calendar-cell { min-height: 69px; }
+.calendar-cell.saturday { background: #f6f9fb; }
+.calendar-cell.sunday { background: #fcf7f7; }
+.calendar-cell:hover { background: #eef2f5; }
+.calendar-cell.saturday:hover { background: #eef4f8; }
+.calendar-cell.sunday:hover { background: #f8eeee; }
+.calendar-cell.today { box-shadow: inset 0 0 0 1.5px #8298ac; }
+.calendar-cell.today strong { color: #38536d; }
+.calendar-help { color: #7b8794; font-size: 11px; }
+.category-panel { display: flex; flex-direction: column; }
+.donut-chart-wrap { padding: 3px 0 12px; }
+.category-donut { width: min(100%, 184px); }
+.donut-track { stroke: #edf0f3; }
+.donut-center-label { fill: #788492; }
+.donut-center-value { fill: #2b3a4a; }
+.category-list { border-top-color: #e8ecf0; }
+.category-item { min-height: 43px; border-bottom-color: #e8ecf0; }
+.category-name { color: #3c4b5b; font-size: 13px; }
+.category-amount { color: #2d3b4b; font-size: 13px; font-variant-numeric: tabular-nums; }
+.category-item .category-share { color: #7a8794; font-variant-numeric: tabular-nums; }
+.category-panel > .sub-link { margin-top: 15px; }
+
+/* 予定・履歴・月次比較 */
+.schedule-row, .recent-row { padding: 11px 0; }
+.schedule-info strong, .recent-info strong { color: #344354; font-size: 13px; }
+.schedule-info small, .recent-info small { color: #7a8794; font-size: 11px; }
+.upcoming-total-row { font-size: 12px; }
+.upcoming-total-row strong { font-size: 14px; }
+.comparison-strip {
+    padding: 15px 18px;
+    border-color: #e4e8ed;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+.comparison-strip strong { color: #354456; font-size: 13px; }
+.comparison-strip small { font-size: 11px; }
+.comparison-result { font-size: 13px; }
+
+/* 登録ダイアログと入力文字 */
+#entry-amount {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+#entry-amount::-webkit-inner-spin-button,
+#entry-amount::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+#transaction-dialog .dialog-inner { background: #fff; }
+#transaction-form .dialog-actions {
+    background: #fff;
+    border-top: 1px solid #edf0f3;
+}
+#transaction-form .dialog-actions .button { min-height: 41px; }
+
+/* 月移動はアニメーションを使わず、表示のちらつきを抑える */
+.month-arrow, .calendar-month-nav a {
+    transition: none !important;
+    transform: none !important;
+}
+
+/* レスポンシブ調整 */
+@media (max-width: 1180px) and (min-width: 761px) {
+    .main-area main { padding-right: 23px; padding-left: 23px; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1.12fr) minmax(285px, .88fr); }
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-grid, .secondary-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+    .overview-tools-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+    .main-area main { padding: 20px 16px 34px; }
+    .mobile-header { min-height: 62px; padding: 9px 16px; }
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: row;
+        margin-bottom: 17px;
+    }
+    .page-heading h1 { font-size: 25px; }
+    .page-heading p { max-width: 42ch; font-size: 12px; }
+    .page-heading > .button { align-self: center; }
+    .month-toolbar {
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 11px 13px;
+    }
+    .month-navigation { flex: 1; justify-content: flex-end; }
+    .month-navigation input { width: 132px; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .summary-card { min-height: 104px; padding: 13px 14px; }
+    .summary-card strong { font-size: 20px; }
+    .dashboard-grid, .secondary-grid, .management-grid { grid-template-columns: 1fr; gap: 13px; }
+    .panel { padding: 16px; }
+    .calendar-cell { min-height: 59px; }
+    .calendar-cell small { font-size: 8px; }
+    .calendar-heading-tools {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .calendar-panel-heading { flex-wrap: wrap; }
+    #transaction-dialog { width: calc(100% - 18px); max-height: 92dvh; }
+    #transaction-dialog .dialog-inner { max-height: 92dvh; padding: 18px 17px 14px; }
+    #transaction-form { gap: 10px 11px; }
+    #transaction-form .field label { font-size: 12px; }
+    #transaction-form input, #transaction-form select { min-height: 39px; padding: 7px 8px; }
+    #transaction-form .dialog-actions { bottom: 0; }
+}
+@media (max-width: 540px) {
+    .page-heading { align-items: flex-start; flex-direction: column; }
+    .page-heading > .button { align-self: stretch; }
+    .month-toolbar { align-items: stretch; }
+    .month-navigation { justify-content: space-between; }
+    .month-navigation input { width: 126px; }
+    .calendar-panel-heading { align-items: flex-start; }
+    .calendar-heading-tools { flex-wrap: wrap; }
+}
+@media (max-width: 390px) {
+    .main-area main { padding-right: 10px; padding-left: 10px; }
+    .summary-card { padding: 11px; }
+    .summary-card strong { font-size: 18px; }
+    .category-item { grid-template-columns: 9px minmax(0, 1fr) auto 40px; gap: 6px; }
+    .category-name, .category-amount { font-size: 12px; }
+    .category-item .category-share { font-size: 10px; }
+    .calendar-cell { min-height: 50px; }
+    .calendar-cell strong { font-size: 11px; }
+    .calendar-cell small { font-size: 7px; }
+    #transaction-dialog .dialog-inner { padding: 15px 13px 12px; }
+    #transaction-form { grid-template-columns: 1fr; gap: 9px 8px; }
+    #transaction-form .dialog-actions .button { min-width: 92px; padding: 7px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+
+/* =========================================
+   Ver.7: brighter contrast, positive money in green, clearer hierarchy
+   ========================================= */
+:root {
+    --navy: #244665;
+    --navy-light: #355d80;
+    --background: #f5f8fc;
+    --white: #ffffff;
+    --text: #26384c;
+    --muted: #62768c;
+    --border: #dce6f0;
+    --blue: #4d83cb;
+    --green: #168b5d;
+    --red: #d84f5b;
+    --orange: #c78432;
+    --saturday: #2679c8;
+    --saturday-bg: #edf6ff;
+    --sunday: #cf4b58;
+    --sunday-bg: #fff0f1;
+    --shadow: 0 4px 16px rgba(38, 67, 96, .065);
+    --radius: 13px;
+}
+
+html, body { background: var(--background); color: var(--text); }
+
+/* 明るいサイドメニュー：暗い面積を減らし、文字とのコントラストを確保 */
+.sidebar {
+    color: #40576f;
+    background: #edf3f9;
+    border-right: 1px solid #d8e3ee;
+    box-shadow: 4px 0 18px rgba(35, 65, 95, .045);
+}
+.sidebar-brand { color: #203e5b; }
+.sidebar-brand .brand-name { color: #203e5b; }
+.brand-mark {
+    color: #fff;
+    background: linear-gradient(140deg, #4d91d0, #3677b8);
+    border: 1px solid rgba(45, 99, 151, .12);
+    box-shadow: 0 2px 5px rgba(48, 103, 157, .16);
+}
+.sidebar-caption { color: #71869c; }
+.main-nav a { color: #4c637b; }
+.main-nav a:hover {
+    color: #245783;
+    background: #e2edf7;
+}
+.main-nav a.active {
+    color: #1f5e94;
+    background: #dceafa;
+    border-color: #c9dced;
+    box-shadow: inset 3px 0 0 #4386c5;
+}
+.nav-icon {
+    color: #53718e;
+    background: #e1eaf3;
+}
+.main-nav a.active .nav-icon {
+    color: #fff;
+    background: #4d83cb;
+}
+.sidebar-footer { border-top-color: #d7e2ec; }
+.sidebar-footer strong { color: #405970; }
+.sidebar-footer small { color: #71869a; }
+.sidebar-footer-dot {
+    background: #20a16e;
+    box-shadow: 0 0 0 4px rgba(32, 161, 110, .12);
+}
+
+/* メインの背景・カードは白を基調にして読みやすさを優先 */
+.main-area main { background: transparent; }
+.page-heading h1 { color: #213b55; }
+.page-heading p { color: #667c92; }
+.month-toolbar {
+    background: #fff;
+    border: 1px solid #e0e8f0;
+    box-shadow: 0 2px 8px rgba(40, 70, 100, .035);
+}
+.month-title h2 { color: #29445f; }
+.month-arrow { color: #3979b8; }
+.month-arrow:hover { background: #edf5fc; }
+.summary-card,
+.panel,
+.comparison-strip {
+    background: #fff;
+    border-color: #e0e8f0;
+    box-shadow: var(--shadow);
+}
+.summary-card > span { color: #62778d; }
+.summary-card strong { color: #263d55; }
+.summary-card small { color: #718399; }
+
+/* 収支・余裕額の緑をはっきり復活 */
+.positive,
+.summary-card strong.positive,
+.balance-card strong.positive,
+.budget-overview-amount.positive {
+    color: #168b5d !important;
+}
+.expense-text,
+.summary-card strong.expense-text,
+.balance-card strong.expense-text {
+    color: #d84f5b !important;
+}
+.balance-card {
+    background: #edf8f2;
+    border-color: #d7eee2;
+    border-left: 4px solid #168b5d;
+}
+.balance-card > span,
+.balance-card small { color: #557765; }
+.balance-card strong { color: #168b5d; }
+
+/* パネル見出しとリンクの可読性 */
+.panel-heading h2 { color: #263f58; }
+.sub-link, .text-button { color: #347bb8; }
+.sub-link:hover, .text-button:hover { color: #205f96; }
+
+/* カレンダーを明るくし、休日と金額色を明確にする */
+.calendar-month-nav { background: #f7faff; border-color: #dce7f1; }
+.calendar-month-nav a { color: #347bb8; border-color: #dce7f1; }
+.calendar-month-nav a:hover { background: #eaf3fb; border-color: #c4d9eb; }
+.calendar-month-nav span { color: #304d68; }
+.calendar-head { color: #5c7187; background: #f1f5f9; }
+.calendar-head.saturday { color: #2679c8; background: #edf6ff; }
+.calendar-head.sunday { color: #cf4b58; background: #fff0f1; }
+.calendar-cell { background: #fff; }
+.calendar-cell.saturday { background: #f7fbff; }
+.calendar-cell.sunday { background: #fff9f9; }
+.calendar-cell:hover { background: #edf5fc; }
+.calendar-cell.saturday:hover { background: #eaf4ff; }
+.calendar-cell.sunday:hover { background: #fff0f1; }
+.calendar-cell.today { box-shadow: inset 0 0 0 2px #5a9bd5; }
+.calendar-cell.today strong { color: #246da9; }
+.income-text { color: #168b5d; }
+
+/* カテゴリー別一覧とドーナツグラフ */
+.donut-track { stroke: #eaf0f5; }
+.donut-center-label { fill: #63788d; }
+.donut-center-value { fill: #263f58; }
+.category-name { color: #354d65; }
+.category-amount { color: #29445f; }
+.category-item { border-bottom-color: #e8eef4; }
+.category-list { border-top-color: #e8eef4; }
+
+/* 予算・クイック登録はカレンダー／内訳の下に来るため、余白を調整 */
+.overview-tools-grid {
+    gap: 16px;
+    margin-top: 2px;
+    margin-bottom: 18px;
+}
+.budget-overview-amount { font-size: clamp(26px, 2.4vw, 34px); font-weight: 800; }
+.budget-overview-meta, .budget-overview-footer { color: #647a90; }
+.bar-track { background: #e9eff4; }
+.bar-fill { background: #4b9c78; }
+.quick-category-button {
+    color: #315c7f;
+    background: #f1f6fb;
+    border-color: #d8e5f0;
+}
+.quick-category-button:hover {
+    color: #214e73;
+    background: #e6f0f8;
+    border-color: #bfd5e7;
+}
+.quick-entry-help { color: #677d92; }
+
+/* 支払予定・取引履歴も白地と明るい境界線で統一 */
+.schedule-info strong, .recent-info strong { color: #304960; }
+.schedule-info small, .recent-info small { color: #71859a; }
+.comparison-strip strong { color: #304960; }
+
+@media (max-width: 760px) {
+    .sidebar { background: #edf3f9; }
+    .overview-tools-grid { margin-top: 0; }
+}
+
+/* =========================================
+   Ver.8: stronger, clearer colors + home customization
+   ========================================= */
+:root {
+    --navy: #173f70;
+    --navy-light: #24558a;
+    --background: #edf2f8;
+    --white: #ffffff;
+    --text: #172b43;
+    --muted: #52677f;
+    --border: #cbd7e5;
+    --blue: #245fdb;
+    --green: #12804f;
+    --red: #cf2938;
+    --orange: #bd620d;
+    --saturday: #145db8;
+    --saturday-bg: #e7f0ff;
+    --sunday: #c62836;
+    --sunday-bg: #fff0f1;
+    --shadow: 0 5px 18px rgba(23, 55, 91, .085);
+    --radius: 13px;
+}
+
+/* Respect HTML hidden state even on components that have their own display rules. */
+[hidden] { display: none !important; }
+
+/* Stronger but still bright overall canvas. */
+html, body { background: var(--background); color: var(--text); }
+.main-area main { background: transparent; }
+.page-heading h1 { color: #173756; }
+.page-heading p { color: #52677f; }
+
+/* Saturated blue sidebar with a clear active state. */
+.sidebar {
+    color: #ffffff;
+    background: #173f70;
+    border-right: 1px solid #12345c;
+    box-shadow: 5px 0 20px rgba(17, 49, 85, .12);
+}
+.sidebar-brand,
+.sidebar-brand .brand-name { color: #ffffff; }
+.brand-mark {
+    color: #ffffff;
+    background: linear-gradient(140deg, #347df0, #1e55bd);
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 3px 8px rgba(5, 26, 59, .2);
+}
+.sidebar-caption { color: #b9cce4; }
+.main-nav a { color: #e1ebf8; }
+.main-nav a:hover {
+    color: #ffffff;
+    background: rgba(255,255,255,.12);
+}
+.main-nav a.active {
+    color: #ffffff;
+    background: #285b98;
+    border-color: #4778b2;
+    box-shadow: inset 4px 0 0 #91bbff;
+}
+.nav-icon {
+    color: #eff5ff;
+    background: rgba(255,255,255,.13);
+}
+.main-nav a.active .nav-icon {
+    color: #173f70;
+    background: #ffffff;
+}
+.sidebar-footer { border-top-color: rgba(255,255,255,.2); }
+.sidebar-footer strong { color: #ffffff; }
+.sidebar-footer small { color: #c5d6eb; }
+.sidebar-footer-dot {
+    background: #42d392;
+    box-shadow: 0 0 0 4px rgba(66,211,146,.18);
+}
+
+/* Strong action colors and readable borders. */
+.button.primary {
+    color: #ffffff;
+    background: #245fdb;
+    box-shadow: 0 2px 5px rgba(36,95,219,.18);
+}
+.button.primary:hover { background: #174dbb; }
+.button.dark { background: #173f70; }
+.button.dark:hover { background: #24558a; }
+.button.outline {
+    color: #1e5596;
+    background: #ffffff;
+    border: 1px solid #aebfd2;
+}
+.button.outline:hover {
+    color: #153f73;
+    background: #e8f1ff;
+    border-color: #7fa5d7;
+}
+.month-toolbar,
+.summary-card,
+.panel,
+.comparison-strip {
+    background: #ffffff;
+    border-color: #cbd7e5;
+    box-shadow: var(--shadow);
+}
+.month-title h2,
+.panel-heading h2 { color: #193b5d; }
+.month-arrow { color: #1e5ec3; }
+.month-arrow:hover { background: #e4efff; }
+.summary-card > span { color: #52677f; }
+.summary-card strong { color: #1a3049; }
+.summary-card small { color: #5b7087; }
+.balance-card {
+    background: #e6f5ec;
+    border-color: #9bcdb0;
+    border-left: 5px solid #12804f;
+}
+.balance-card > span,
+.balance-card small { color: #315f49; }
+.balance-card strong,
+.balance-card strong.positive { color: #12804f !important; }
+.positive,
+.summary-card strong.positive,
+.budget-overview-amount.positive,
+.income-text { color: #12804f !important; }
+.expense-text,
+.summary-card strong.expense-text { color: #cf2938 !important; }
+
+/* More defined calendar colors and clear day values. */
+.calendar-month-nav {
+    background: #edf4ff;
+    border-color: #b6cbe5;
+}
+.calendar-month-nav a {
+    color: #174fa7;
+    border-color: #b6cbe5;
+}
+.calendar-month-nav a:hover {
+    color: #123d82;
+    background: #dceaff;
+    border-color: #8eadd9;
+}
+.calendar-month-nav span { color: #1d3f63; }
+.calendar-head { color: #344d68; background: #e8eef6; }
+.calendar-head.saturday { color: #145db8; background: #e0edff; }
+.calendar-head.sunday { color: #c62836; background: #ffe7e9; }
+.calendar-cell { background: #ffffff; }
+.calendar-cell.saturday { background: #f3f8ff; }
+.calendar-cell.sunday { background: #fff5f5; }
+.calendar-cell:hover { background: #eaf2ff; }
+.calendar-cell.saturday:hover { background: #deebff; }
+.calendar-cell.sunday:hover { background: #ffe9eb; }
+.calendar-cell.today { box-shadow: inset 0 0 0 2px #246fce; }
+.calendar-cell.today strong { color: #174fa7; }
+.income-text { color: #12804f !important; }
+
+/* Clear expense chart colors and stronger category list contrast. */
+.donut-track { stroke: #dce4ee; }
+.donut-center-label { fill: #52677f; }
+.donut-center-value { fill: #172f4a; }
+.category-name { color: #263e58; }
+.category-amount { color: #173756; }
+.category-share { color: #536a82; }
+.category-item { border-bottom-color: #d7e1ec; }
+.category-list { border-top-color: #d7e1ec; }
+
+/* Make the budget progress and quick-entry chips easy to spot. */
+.budget-overview-amount { color: #12804f; }
+.budget-overview-meta,
+.budget-overview-footer { color: #52677f; }
+.bar-track { background: #dfe8f2; }
+.bar-fill { background: #15945d; }
+.bar-fill.over-budget { background: #cf2938; }
+.quick-category-button {
+    color: #194f95;
+    background: #e5efff;
+    border: 1px solid #9dbbe6;
+}
+.quick-category-button:hover {
+    color: #123d7a;
+    background: #d4e5ff;
+    border-color: #6f9cdb;
+}
+.quick-entry-help,
+.schedule-info small,
+.recent-info small { color: #536b84; }
+.schedule-info strong,
+.recent-info strong,
+.comparison-strip strong { color: #1c3a58; }
+.sub-link,
+.text-button { color: #1c5ec0; }
+.sub-link:hover,
+.text-button:hover { color: #123e86; }
+
+/* Home-page customization panel. */
+.page-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+.home-customize-trigger {
+    min-height: 40px;
+    font-size: 12px;
+}
+.home-customizer {
+    margin: -1px 0 16px;
+    padding: 18px;
+    border: 2px solid #8eadd9;
+    border-top: 5px solid #245fdb;
+    background: #f8fbff;
+}
+.home-customizer-heading {
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+.home-customizer-heading h2 {
+    margin: 0 0 4px;
+    color: #173f70;
+    font-size: 16px;
+}
+.home-customizer-heading p {
+    margin: 0;
+    color: #52677f;
+    font-size: 11px;
+}
+.home-customizer-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.home-customizer-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+.home-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 9px 11px;
+    border: 1px solid #b8cbe1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1d3d60;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+.home-option:hover {
+    border-color: #578bd0;
+    background: #edf4ff;
+}
+.home-option input {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    margin: 0;
+    accent-color: #245fdb;
+}
+.home-customizer-status {
+    margin: 11px 0 0;
+    color: #365b80;
+    font-size: 10px;
+    font-weight: 600;
+}
+.dashboard-grid.has-one-widget,
+.overview-tools-grid.has-one-widget,
+.secondary-grid.has-one-widget {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1100px) {
+    .home-customizer-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .page-heading-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+    .page-heading-actions .button { flex: 1 1 auto; }
+    .home-customizer { padding: 14px; }
+    .home-customizer-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .home-customizer-actions { justify-content: flex-end; }
+    .home-customizer-options { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-option { transition: none; }
+}
+
+
+/* Sidebar: keep this month's spendable amount visible without scrolling. */
+.sidebar-budget-amount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 18px);
+    min-height: 54px;
+    margin: 0 9px 18px;
+    padding: 8px 7px;
+    overflow: hidden;
+    color: #62f0ad;
+    background: rgba(18, 128, 79, .22);
+    border: 1px solid rgba(98, 240, 173, .48);
+    border-radius: 11px;
+    font-size: clamp(18px, 1.55vw, 23px);
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-align: center;
+}
+.sidebar-budget-amount.is-over {
+    color: #ffaaa6;
+    background: rgba(190, 45, 55, .18);
+    border-color: rgba(255, 170, 166, .45);
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+    .sidebar-budget-amount { font-size: 18px; }
+}
+@media (max-width: 760px) {
+    .sidebar-budget-amount {
+        width: calc(100% - 18px);
+        min-height: 52px;
+        margin-bottom: 17px;
+        font-size: 22px;
+    }
+}
+
+
+/* Sidebar monthly budget card: explain the amount and show spending progress. */
+.sidebar-budget-card {
+    width: calc(100% - 18px);
+    margin: 0 9px 17px;
+    padding: 11px 12px 10px;
+    color: #f8fbff;
+    background: linear-gradient(145deg, #214b78 0%, #183a61 100%);
+    border: 1px solid rgba(177, 207, 244, .34);
+    border-radius: 12px;
+    box-shadow: 0 5px 14px rgba(4, 22, 45, .16);
+}
+.sidebar-budget-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #dceafe;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+.sidebar-budget-month {
+    color: #c5d8f0;
+    font-size: 9px;
+    font-weight: 700;
+}
+.sidebar-budget-label {
+    margin-top: 7px;
+    color: #d8e6f7;
+    font-size: 10px;
+    font-weight: 700;
+}
+.sidebar-budget-value {
+    margin-top: 1px;
+    color: #58e49a;
+    font-size: clamp(19px, 1.55vw, 23px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.035em;
+    line-height: 1.22;
+    white-space: nowrap;
+}
+.sidebar-budget-track {
+    width: 100%;
+    height: 6px;
+    margin-top: 9px;
+    overflow: hidden;
+    background: rgba(255,255,255,.2);
+    border-radius: 999px;
+}
+.sidebar-budget-track span {
+    display: block;
+    height: 100%;
+    background: #53d895;
+    border-radius: inherit;
+    transition: width .2s ease;
+}
+.sidebar-budget-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+    color: #d5e3f4;
+    font-size: 9px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.sidebar-budget-card.is-over {
+    background: linear-gradient(145deg, #713b48 0%, #542c38 100%);
+    border-color: rgba(255, 190, 190, .4);
+}
+.sidebar-budget-card.is-over .sidebar-budget-value { color: #ffd0d0; }
+.sidebar-budget-card.is-over .sidebar-budget-track span { background: #ff8585; }
+.sidebar-budget-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 9px;
+}
+.sidebar-budget-empty strong {
+    color: #ffffff;
+    font-size: 12px;
+}
+.sidebar-budget-empty a {
+    width: fit-content;
+    color: #9ed0ff;
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.sidebar-budget-empty a:hover { color: #ffffff; }
+@media (max-width: 1100px) and (min-width: 761px) {
+    .sidebar-budget-card { padding: 10px; }
+    .sidebar-budget-value { font-size: 18px; }
+    .sidebar-budget-meta { font-size: 8px; }
+}
+@media (max-width: 760px) {
+    .sidebar-budget-card { width: calc(100% - 18px); margin-bottom: 15px; }
+    .sidebar-budget-value { font-size: 22px; }
+}
+
+
+/* =========================================
+   30. 件数が増えてもカード・画面を崩さない一覧スクロール
+   ========================================= */
+:root {
+    --list-scrollbar: #b7c5d6;
+    --list-scrollbar-track: #edf2f7;
+}
+
+/* どの一覧でも、子要素の長い文字列が親カードを押し広げない */
+.panel,
+.category-panel,
+.secondary-grid > .panel,
+.management-grid > .panel,
+.settings-grid > .panel {
+    min-width: 0;
+}
+
+/* ホーム：カテゴリー別支出。ドーナツは固定し、一覧だけをスクロール */
+.category-list {
+    min-height: 0;
+    max-height: min(40vh, 280px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding-right: 7px;
+}
+
+/* ホーム：最近の取引は見出しを残して明細だけをスクロール */
+.recent-list-scroll {
+    min-height: 0;
+    max-height: min(42vh, 310px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding-right: 7px;
+}
+
+.recent-list-scroll .recent-row {
+    min-width: 0;
+}
+.recent-list-scroll .recent-info strong,
+.recent-list-scroll .recent-info small {
+    overflow-wrap: anywhere;
+}
+
+/* クイック登録カテゴリーが増えてもカードが伸び続けない */
+.quick-category-list {
+    max-height: 150px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-content: flex-start;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding: 2px 5px 5px 0;
+}
+
+/* 取引履歴：見出し行は固定し、表本体だけを縦・横スクロール */
+.table-wrap {
+    width: 100%;
+    min-width: 0;
+    max-height: min(62vh, 520px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+}
+
+.table-wrap table {
+    min-width: 760px;
+}
+
+.table-wrap thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+/* 支払・予算管理：予算、予定、貯金目標の一覧はカード内でスクロール */
+.management-list {
+    min-height: 0;
+    max-height: min(48vh, 360px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding-right: 7px;
+}
+
+/* 独自カテゴリー・支払方法の件数増加に対応 */
+.custom-item-list {
+    min-height: 0;
+    max-height: min(34vh, 230px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding-right: 7px;
+}
+
+/* 年間レポートのカテゴリー別一覧 */
+.annual-category-list {
+    min-height: 0;
+    max-height: min(48vh, 340px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding: 2px 8px 8px 0;
+}
+
+/* カレンダーの日付詳細でも明細件数に応じてダイアログが伸びない */
+.day-transaction-scroll {
+    min-height: 0;
+    max-height: min(42vh, 320px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--list-scrollbar) var(--list-scrollbar-track);
+    padding-right: 7px;
+}
+
+/* 共通スクロールバー（Chromium / Edge） */
+.category-list::-webkit-scrollbar,
+.recent-list-scroll::-webkit-scrollbar,
+.quick-category-list::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar,
+.management-list::-webkit-scrollbar,
+.custom-item-list::-webkit-scrollbar,
+.annual-category-list::-webkit-scrollbar,
+.day-transaction-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.category-list::-webkit-scrollbar-track,
+.recent-list-scroll::-webkit-scrollbar-track,
+.quick-category-list::-webkit-scrollbar-track,
+.table-wrap::-webkit-scrollbar-track,
+.management-list::-webkit-scrollbar-track,
+.custom-item-list::-webkit-scrollbar-track,
+.annual-category-list::-webkit-scrollbar-track,
+.day-transaction-scroll::-webkit-scrollbar-track {
+    background: var(--list-scrollbar-track);
+    border-radius: 10px;
+}
+
+.category-list::-webkit-scrollbar-thumb,
+.recent-list-scroll::-webkit-scrollbar-thumb,
+.quick-category-list::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb,
+.management-list::-webkit-scrollbar-thumb,
+.custom-item-list::-webkit-scrollbar-thumb,
+.annual-category-list::-webkit-scrollbar-thumb,
+.day-transaction-scroll::-webkit-scrollbar-thumb {
+    background: var(--list-scrollbar);
+    border: 2px solid var(--list-scrollbar-track);
+    border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+    .category-list { max-height: min(34vh, 230px); }
+    .recent-list-scroll { max-height: min(38vh, 260px); }
+    .quick-category-list { max-height: 128px; }
+    .table-wrap { max-height: min(56vh, 420px); }
+    .management-list { max-height: min(44vh, 310px); }
+    .custom-item-list { max-height: min(30vh, 190px); }
+    .annual-category-list { max-height: min(42vh, 280px); }
+    .day-transaction-scroll { max-height: min(38vh, 260px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .table-wrap,
+    .category-list,
+    .recent-list-scroll,
+    .management-list,
+    .custom-item-list {
+        scroll-behavior: auto;
+    }
+}
+
+
+/* =========================================
+   Ver.12: Aurora motion background
+   CSS only / no external assets or libraries
+   ========================================= */
+html {
+    min-height: 100%;
+    background: #edf3fa;
+}
+
+body {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #24384f;
+    background: linear-gradient(135deg, #f3f7fc 0%, #edf3fa 48%, #f3f6fb 100%);
+}
+
+/* 画面の背面で、青・紫・シアンの光がゆっくり移動する */
+body::before {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    inset: -28%;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 18% 22%, rgba(72, 132, 235, .24) 0%, rgba(72, 132, 235, 0) 34%),
+        radial-gradient(ellipse at 78% 24%, rgba(121, 103, 224, .18) 0%, rgba(121, 103, 224, 0) 32%),
+        radial-gradient(ellipse at 72% 78%, rgba(36, 190, 190, .17) 0%, rgba(36, 190, 190, 0) 35%),
+        radial-gradient(ellipse at 24% 82%, rgba(99, 157, 226, .15) 0%, rgba(99, 157, 226, 0) 32%);
+    filter: blur(34px);
+    transform: translate3d(-2%, -1%, 0) scale(1);
+    animation: aurora-drift 30s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+/* ごく薄い光点で奥行きをつける */
+body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background-image:
+        radial-gradient(circle, rgba(65, 111, 172, .24) 1px, transparent 1.4px),
+        radial-gradient(circle, rgba(94, 113, 190, .16) 1px, transparent 1.5px);
+    background-size: 38px 38px, 61px 61px;
+    background-position: 0 0, 17px 22px;
+    animation: stardust-drift 46s linear infinite;
+}
+
+@keyframes aurora-drift {
+    0%   { transform: translate3d(-2%, -1%, 0) scale(1) rotate(0deg); }
+    50%  { transform: translate3d(2%, 1.5%, 0) scale(1.06) rotate(2deg); }
+    100% { transform: translate3d(-1%, 2%, 0) scale(1.02) rotate(-1deg); }
+}
+
+@keyframes stardust-drift {
+    from { background-position: 0 0, 17px 22px; }
+    to   { background-position: 76px 38px, -44px 83px; }
+}
+
+/* アプリ本体は背景エフェクトより前面に配置 */
+.app-shell {
+    position: relative;
+    z-index: 1;
+}
+
+/* サイドバーは深いネイビーで全体を引き締める */
+.sidebar {
+    color: #eaf2ff;
+    background: linear-gradient(165deg, #102742 0%, #173c63 54%, #142e4b 100%);
+    border-right: 1px solid rgba(255, 255, 255, .09);
+    box-shadow: 8px 0 30px rgba(20, 48, 78, .12);
+}
+
+.sidebar-brand .brand-mark,
+.brand-mark {
+    color: #fff;
+    background: linear-gradient(135deg, #76a7ff 0%, #4f79df 52%, #5365c8 100%);
+    border: 1px solid rgba(255, 255, 255, .24);
+    box-shadow: 0 7px 20px rgba(66, 111, 217, .28);
+}
+
+.sidebar-brand .brand-name { color: #fff; }
+.sidebar-caption { color: #9db5d2; }
+.main-nav a { color: #d2e0f2; }
+.main-nav a:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .09);
+}
+.main-nav a.active {
+    color: #fff;
+    background: linear-gradient(100deg, rgba(76, 126, 213, .42), rgba(77, 105, 177, .23));
+    border-color: rgba(151, 190, 255, .22);
+    box-shadow: inset 3px 0 0 #8cbcff, 0 5px 16px rgba(8, 23, 45, .12);
+}
+.main-nav a.active .nav-icon {
+    color: #fff;
+    background: linear-gradient(135deg, #5797ed, #526fd4);
+}
+.nav-icon {
+    color: #dceaff;
+    background: rgba(255, 255, 255, .09);
+}
+.sidebar-footer { border-top-color: rgba(220, 235, 255, .16); }
+.sidebar-footer strong { color: #edf5ff; }
+.sidebar-footer small { color: #a8bfd9; }
+.sidebar-budget-card {
+    background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.055));
+    border-color: rgba(210, 229, 255, .2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* カードは半透明のガラス調。文字の読みやすさを優先 */
+.month-toolbar,
+.summary-card,
+.panel,
+.comparison-strip {
+    background: rgba(255, 255, 255, .88);
+    border-color: rgba(198, 214, 233, .86);
+    box-shadow: 0 12px 34px rgba(41, 73, 112, .075), 0 2px 7px rgba(34, 61, 94, .035);
+    -webkit-backdrop-filter: blur(13px);
+    backdrop-filter: blur(13px);
+}
+
+.main-area { background: transparent; }
+.main-area main { background: transparent; }
+.page-heading h1 { color: #183b5e; }
+.page-heading p { color: #5e7590; }
+.panel-heading h2,
+.month-title h2 { color: #1f4266; }
+
+/* 操作時にカードがわずかに浮き上がる */
+.summary-card,
+.panel,
+.comparison-strip {
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .summary-card:hover,
+    .panel:hover,
+    .comparison-strip:hover {
+        transform: translateY(-2px);
+        border-color: rgba(119, 158, 211, .72);
+        box-shadow: 0 17px 38px rgba(41, 73, 112, .105), 0 3px 10px rgba(34, 61, 94, .045);
+    }
+}
+
+.button.primary {
+    color: #fff;
+    background: linear-gradient(115deg, #397fe0 0%, #4d70d8 100%);
+    border-color: transparent;
+    box-shadow: 0 5px 14px rgba(57, 113, 213, .18);
+}
+.button.primary:hover {
+    background: linear-gradient(115deg, #2e70d2 0%, #405fc9 100%);
+}
+
+/* スマートフォンでも背景は軽く動かし、コンテンツを優先 */
+@media (max-width: 760px) {
+    body::before {
+        inset: -18%;
+        filter: blur(24px);
+        animation-duration: 38s;
+    }
+    body::after { opacity: .13; }
+    .sidebar { box-shadow: 12px 0 34px rgba(9, 29, 52, .2); }
+}
+
+/* 動きを抑える設定の利用者にはアニメーションを停止 */
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none !important;
+        transform: none !important;
+    }
+    .summary-card,
+    .panel,
+    .comparison-strip {
+        transition: none !important;
+    }
+}
+
+/* =====================================
+   Ver.13: usability improvements
+   既存のネイビー／オーロラのデザインを維持した小規模な追加
+===================================== */
+.budget-overview-label {
+    color: var(--muted, #64748b);
+    font-size: .78rem;
+    margin: .2rem 0 .15rem;
+}
+.budget-alert {
+    margin-top: .8rem;
+    padding: .65rem .8rem;
+    border-radius: 12px;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+.budget-alert.is-warning {
+    color: #9a5a08;
+    background: rgba(245, 158, 11, .11);
+    border: 1px solid rgba(245, 158, 11, .28);
+}
+.budget-alert.is-over {
+    color: #b42318;
+    background: rgba(239, 68, 68, .10);
+    border: 1px solid rgba(239, 68, 68, .27);
+}
+.budget-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    margin-top: .85rem;
+}
+.budget-insight {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .22rem;
+    padding: .7rem .8rem;
+    border: 1px solid rgba(148, 163, 184, .18);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .055);
+}
+.budget-insight span {
+    color: var(--muted, #64748b);
+    font-size: .73rem;
+    line-height: 1.4;
+}
+.budget-insight strong {
+    font-size: 1.04rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.budget-insight small {
+    font-size: .7rem;
+    line-height: 1.4;
+}
+.budget-insight-note {
+    margin: .55rem 0 0;
+    color: var(--muted, #64748b);
+    font-size: .7rem;
+    line-height: 1.5;
+}
+.favorite-category-area {
+    margin-top: .65rem;
+}
+.favorite-category-label {
+    display: block;
+    margin-bottom: .4rem;
+    color: var(--muted, #64748b);
+    font-size: .72rem;
+    font-weight: 700;
+}
+.favorite-category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+.favorite-quick-button {
+    border-color: rgba(99, 102, 241, .35);
+}
+.favorite-toggle {
+    display: inline-flex;
+    margin-top: .35rem;
+    padding: .25rem 0;
+    font-size: .78rem;
+}
+.transaction-search-form {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+.filter-primary-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(145px, .45fr);
+    gap: .6rem;
+    align-items: center;
+}
+.advanced-filter {
+    border: 1px solid rgba(148, 163, 184, .22);
+    border-radius: 12px;
+    padding: .65rem .8rem;
+    background: rgba(255, 255, 255, .035);
+}
+.advanced-filter summary {
+    cursor: pointer;
+    color: var(--muted, #64748b);
+    font-size: .82rem;
+    font-weight: 700;
+    user-select: none;
+}
+.advanced-filter[open] summary {
+    margin-bottom: .8rem;
+}
+.advanced-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+}
+.advanced-filter-grid .field {
+    margin: 0;
+    min-width: 0;
+}
+.advanced-filter-grid .field span {
+    display: block;
+    margin-bottom: .35rem;
+    font-size: .75rem;
+    color: var(--muted, #64748b);
+}
+.filter-footer-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem;
+}
+.search-result-summary-panel {
+    margin-bottom: 1rem;
+}
+.search-result-summary-panel > .panel-heading {
+    margin-bottom: .65rem;
+}
+.search-result-summary-panel .summary-grid {
+    margin-bottom: 0;
+}
+.management-item-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+}
+.management-item-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+.edit-action {
+    color: var(--accent, #5b7cfa);
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.edit-action:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .budget-insights-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filter-primary-row {
+        grid-template-columns: minmax(0, 1fr) minmax(125px, .65fr);
+    }
+    .advanced-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 420px) {
+    .budget-insights-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: .45rem;
+    }
+    .budget-insight {
+        padding: .6rem .65rem;
+    }
+    .budget-insight strong {
+        font-size: .92rem;
+    }
+    .advanced-filter-grid {
+        grid-template-columns: 1fr;
+    }
+    .filter-primary-row {
+        grid-template-columns: 1fr;
+    }
+}

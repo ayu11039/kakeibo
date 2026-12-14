@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>取引履歴 | 家計簿</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214-v13-ux') }}">
+    <script src="{{ url_for('static', filename='app.js', v='20261214-v13-ux') }}" defer></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="app-sidebar" aria-label="メインメニュー">
+        <a class="brand sidebar-brand" href="{{ url_for('index') }}" aria-label="家計簿 ホーム">
+            <span class="brand-mark" aria-hidden="true">￥</span>
+            <span class="brand-name">家計簿</span>
+        </a>
+
+        <section class="sidebar-budget-card{% if sidebar_budget_remaining < 0 %} is-over{% endif %}"
+                 role="status" aria-label="今月の予算状況">
+            <div class="sidebar-budget-heading">
+                <span>今月の予算</span>
+                <span class="sidebar-budget-month">{{ now_month_label }}</span>
+            </div>
+            {% if sidebar_budget_summary.has_budget %}
+                <div class="sidebar-budget-label">{% if sidebar_budget_remaining < 0 %}予算を超過しています{% else %}あと使える金額{% endif %}</div>
+                <div class="sidebar-budget-value">
+                    {% if sidebar_budget_remaining < 0 %}¥{{ "{:,}".format(-sidebar_budget_remaining) }} 超過{% else %}¥{{ "{:,}".format(sidebar_budget_remaining) }}{% endif %}
+                </div>
+                <div class="sidebar-budget-track" aria-hidden="true">
+                    <span style="width: {{ sidebar_budget_summary.progress }}%"></span>
+                </div>
+                <div class="sidebar-budget-meta">
+                    <span>使用 {{ "{:,}".format(sidebar_budget_summary.used) }}円</span>
+                    <span>予算 {{ "{:,}".format(sidebar_budget_summary.total) }}円</span>
+                </div>
+            {% else %}
+                <div class="sidebar-budget-empty">
+                    <strong>予算が未設定です</strong>
+                    <a href="{{ url_for('manage_page') }}">予算を設定する →</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="sidebar-caption">メニュー</div>
+        <nav class="main-nav" aria-label="ページメニュー">
+            <a href="{{ url_for('index') }}">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span class="nav-copy"><strong>ホーム</strong></span>
+            </a>
+            <a href="{{ url_for('transactions_page') }}" class="active" aria-current="page">
+                <span class="nav-icon" aria-hidden="true">↔</span>
+                <span class="nav-copy"><strong>取引履歴</strong></span>
+            </a>
+            <a href="{{ url_for('manage_page') }}">
+                <span class="nav-icon" aria-hidden="true">◷</span>
+                <span class="nav-copy"><strong>支払・予算管理</strong></span>
+            </a>
+            <a href="{{ url_for('reports_page') }}">
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span class="nav-copy"><strong>年間レポート</strong></span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-footer-dot" aria-hidden="true"></span>
+            <span><strong>ローカル保存</strong><small>データはこのPC内で管理</small></span>
+        </div>
+    </aside>
+
+    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop"
+            aria-label="メニューを閉じる" tabindex="-1"></button>
+
+    <div class="main-area">
+        <header class="mobile-header">
+            <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+                    aria-label="メニューを開く" aria-controls="app-sidebar" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="mobile-brand" href="{{ url_for('index') }}" aria-label="家計簿 ホーム">
+                <span class="brand-mark" aria-hidden="true">￥</span>
+                <strong>家計簿</strong>
+            </a>
+        </header>
+
+<main>
+
+        <section class="page-heading">
+            <div>
+                <h1>取引履歴</h1>
+                <p>登録した収入・支出を確認・編集できます。</p>
+            </div>
+
+            <div class="page-heading-actions">
+                <a class="button outline" href="{{ url_for('export_csv', month=month, q=filters.q, kind=filters.kind, category=filters.category, payment_method=filters.payment_method, date_from=filters.date_from, date_to=filters.date_to, min_amount=filters.min_amount, max_amount=filters.max_amount) }}">検索結果をCSV出力</a>
+                <a class="sub-link" href="{{ url_for('export_csv', month=month, scope='month') }}">月全体を出力</a>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for kind, message in messages %}
+                        <div class="flash {{ kind }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="panel search-result-summary-panel">
+            <div class="panel-heading">
+                <h2>{{ '検索結果' if filters_active else '表示月の集計' }}</h2>
+            </div>
+            <section class="summary-grid compact-summary">
+            <article class="summary-card balance-card">
+                <span>収支残高</span>
+                <strong>¥{{ "{:,}".format(totals.balance) }}</strong>
+            </article>
+
+            <article class="summary-card">
+                <span>収入</span>
+                <strong class="positive">¥{{ "{:,}".format(totals.income) }}</strong>
+            </article>
+
+            <article class="summary-card">
+                <span>支出</span>
+                <strong>¥{{ "{:,}".format(totals.expense) }}</strong>
+            </article>
+
+            <article class="summary-card">
+                <span>件数</span>
+                <strong>{{ totals.count }}件</strong>
+            </article>
+            </section>
+            {% if filters_active %}<p class="management-note">検索条件に一致した {{ totals.count }} 件の取引を集計しています。表示月全体の支出は ¥{{ "{:,}".format(month_totals.expense) }} です。</p>{% endif %}
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>取引を検索</h2>
+                </div>
+
+                <form method="get" class="month-form">
+                    <input type="month" name="month" value="{{ month }}">
+                    <button class="button dark">表示</button>
+                </form>
+            </div>
+
+            <form method="get" class="filter-bar transaction-search-form">
+                <input type="hidden" name="month" value="{{ month }}">
+                <div class="filter-primary-row">
+                    <input type="search" name="q" value="{{ filters.q }}" placeholder="カテゴリー・メモで検索">
+                    <select name="kind">
+                        <option value="">収支種別：すべて</option>
+                        <option value="income" {% if filters.kind == 'income' %}selected{% endif %}>収入</option>
+                        <option value="expense" {% if filters.kind == 'expense' %}selected{% endif %}>支出</option>
+                    </select>
+                </div>
+                <details class="advanced-filter" {% if filters.category or filters.payment_method or filters.date_from or filters.date_to or filters.min_amount != '' or filters.max_amount != '' %}open{% endif %}>
+                    <summary>詳細条件（カテゴリー・支払方法・期間・金額）</summary>
+                    <div class="advanced-filter-grid">
+                        <label class="field"><span>カテゴリー</span>
+                            <select name="category">
+                                <option value="">すべて</option>
+                                {% for category in (income_categories + expense_categories)|unique %}
+                                    <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label class="field"><span>支払方法</span>
+                            <select name="payment_method">
+                                <option value="">すべて</option>
+                                {% for method in payment_methods %}
+                                    <option value="{{ method }}" {% if filters.payment_method == method %}selected{% endif %}>{{ method }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label class="field"><span>開始日</span><input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+                        <label class="field"><span>終了日</span><input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+                        <label class="field"><span>最低金額</span><input type="number" name="min_amount" min="0" value="{{ filters.min_amount if filters.min_amount != '' else '' }}" placeholder="指定なし"></label>
+                        <label class="field"><span>最高金額</span><input type="number" name="max_amount" min="0" value="{{ filters.max_amount if filters.max_amount != '' else '' }}" placeholder="指定なし"></label>
+                    </div>
+                </details>
+                <div class="filter-footer-actions">
+                    <button class="button primary" type="submit">この条件で検索</button>
+                    <a class="button outline" href="{{ url_for('transactions_page', month=month) }}">条件をクリア</a>
+                </div>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>日付</th>
+                            <th>内容</th>
+                            <th>カテゴリー</th>
+                            <th>支払い方法</th>
+                            <th>種類</th>
+                            <th class="amount-cell">金額</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in transactions %}
+                            <tr>
+                                <td>{{ item.transaction_date }}</td>
+                                <td>{{ item.description or item.category }}</td>
+                                <td>{{ item.category }}</td>
+                                <td>{{ item.payment_method }}</td>
+                                <td>{{ "収入" if item.kind == "income" else "支出" }}</td>
+
+                                <td class="amount-cell {{ 'positive' if item.kind == 'income' else 'expense-text' }}">
+                                    {{ "+" if item.kind == "income" else "−" }}¥{{ "{:,}".format(item.amount) }}
+                                </td>
+
+                                <td class="actions-cell">
+                                    <a class="edit-action"
+                                       href="{{ url_for('transactions_page', month=month, edit=item.id) }}">
+                                        編集
+                                    </a>
+
+                                    <form method="post" action="{{ url_for('duplicate_transaction', item_id=item.id) }}"
+                                          onsubmit="return confirm('この取引内容を今日の日付で再登録しますか？');">
+                                        <input type="hidden" name="return_to" value="transactions">
+                                        <input type="hidden" name="month" value="{{ month }}">
+                                        <button class="text-button" type="submit">再登録</button>
+                                    </form>
+                                    <form method="post"
+                                          action="{{ url_for('delete_transaction', item_id=item.id) }}"
+                                          onsubmit="return confirm('削除しますか？');">
+                                        <input type="hidden" name="month" value="{{ month }}">
+                                        <input type="hidden" name="return_to" value="transactions">
+                                        <button class="delete-action">削除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">
+                                    該当する取引はありません。
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="record-footer">{{ transactions|length }}件表示（検索条件に一致）</p>
+
+        </section>
+
+        {% if edit_item %}
+            <section class="panel edit-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>取引を編集</h2>
+                    </div>
+                    <a href="{{ url_for('transactions_page', month=month) }}"
+                       class="sub-link">キャンセル</a>
+                </div>
+
+                <form method="post"
+                      action="{{ url_for('save_transaction') }}"
+                      class="edit-form">
+
+                    <input type="hidden"
+                           name="transaction_id"
+                           value="{{ edit_item.id }}">
+                    <input type="hidden" name="return_to" value="transactions">
+
+                    <div class="field">
+                        <label>種類</label>
+                        <select name="kind" id="edit-kind">
+                            <option value="expense"
+                                {% if edit_item.kind == 'expense' %}selected{% endif %}>
+                                支出
+                            </option>
+                            <option value="income"
+                                {% if edit_item.kind == 'income' %}selected{% endif %}>
+                                収入
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>金額</label>
+                        <input name="amount" type="number"
+                               min="1" value="{{ edit_item.amount }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label>カテゴリー</label>
+                        <select name="category">
+                            {% for category in expense_categories %}
+                                <option value="{{ category }}" data-kind="{{ 'both' if category == 'その他' else 'expense' }}"
+                                    {% if edit_item.category == category %}selected{% endif %}>
+                                    {{ category }}
+                                </option>
+                            {% endfor %}
+                            {% for category in income_categories %}
+                                {% if category != 'その他' %}
+                                    <option value="{{ category }}" data-kind="income"
+                                        {% if edit_item.category == category %}selected{% endif %}>
+                                        {{ category }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>日付</label>
+                        <input name="transaction_date" type="date"
+                               value="{{ edit_item.transaction_date }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label>支払い方法</label>
+                        <select name="payment_method">
+                            {% for method in payment_methods %}
+                                <option value="{{ method }}"
+                                    {% if edit_item.payment_method == method %}selected{% endif %}>
+                                    {{ method }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>メモ</label>
+                        <input name="description" maxlength="100"
+                               value="{{ edit_item.description }}">
+                    </div>
+
+                    <button class="button primary" type="submit">
+                        変更を保存
+                    </button>
+                </form>
+            </section>
+        {% endif %}
+
+    </main>
+    </div><!-- /.main-area -->
+</div><!-- /.app-shell -->
+
+{% if edit_item %}
+<script>
+(() => {
+    const kindSelect = document.getElementById("edit-kind");
+    const categorySelect = document.querySelector('.edit-form select[name="category"]');
+    if (!kindSelect || !categorySelect) return;
+
+    const updateEditCategories = () => {
+        const kind = kindSelect.value;
+        let hasSelected = false;
+        Array.from(categorySelect.options).forEach((option) => {
+            const available = option.dataset.kind === kind || option.dataset.kind === "both";
+            option.hidden = !available;
+            option.disabled = !available;
+            if (available && option.selected) hasSelected = true;
+        });
+        if (!hasSelected) {
+            const firstAvailable = Array.from(categorySelect.options).find(option => !option.disabled);
+            if (firstAvailable) firstAvailable.selected = true;
+        }
+    };
+    kindSelect.addEventListener("change", updateEditCategories);
+    updateEditCategories();
+})();
+</script>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,1383 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#263646">
+    <title>家計簿 | ホーム</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214-v13-ux-budgetcompact') }}">
+    <script src="{{ url_for('static', filename='app.js', v='20261214-v13-ux-budgetcompact') }}" defer></script>
+</head>
+
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar" id="app-sidebar" aria-label="メインメニュー">
+        <a class="brand sidebar-brand" href="{{ url_for('index') }}" aria-label="家計簿 ホーム">
+            <span class="brand-mark" aria-hidden="true">￥</span>
+            <span class="brand-name">家計簿</span>
+        </a>
+
+        <section class="sidebar-budget-card{% if sidebar_budget_remaining < 0 %} is-over{% endif %}"
+                 role="status" aria-label="今月の予算状況">
+            <div class="sidebar-budget-heading">
+                <span>今月の予算</span>
+                <span class="sidebar-budget-month">{{ now_month_label }}</span>
+            </div>
+            {% if sidebar_budget_summary.has_budget %}
+                <div class="sidebar-budget-label">{% if sidebar_budget_remaining < 0 %}予算を超過しています{% else %}あと使える金額{% endif %}</div>
+                <div class="sidebar-budget-value">
+                    {% if sidebar_budget_remaining < 0 %}¥{{ "{:,}".format(-sidebar_budget_remaining) }} 超過{% else %}¥{{ "{:,}".format(sidebar_budget_remaining) }}{% endif %}
+                </div>
+                <div class="sidebar-budget-track" aria-hidden="true">
+                    <span style="width: {{ sidebar_budget_summary.progress }}%"></span>
+                </div>
+                <div class="sidebar-budget-meta">
+                    <span>使用 {{ "{:,}".format(sidebar_budget_summary.used) }}円</span>
+                    <span>予算 {{ "{:,}".format(sidebar_budget_summary.total) }}円</span>
+                </div>
+            {% else %}
+                <div class="sidebar-budget-empty">
+                    <strong>予算が未設定です</strong>
+                    <a href="{{ url_for('manage_page') }}">予算を設定する →</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="sidebar-caption">メニュー</div>
+        <nav class="main-nav" aria-label="ページメニュー">
+            <a href="{{ url_for('index') }}" class="active" aria-current="page">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span class="nav-copy"><strong>ホーム</strong></span>
+            </a>
+            <a href="{{ url_for('transactions_page') }}">
+                <span class="nav-icon" aria-hidden="true">↔</span>
+                <span class="nav-copy"><strong>取引履歴</strong></span>
+            </a>
+            <a href="{{ url_for('manage_page') }}">
+                <span class="nav-icon" aria-hidden="true">◷</span>
+                <span class="nav-copy"><strong>支払・予算管理</strong></span>
+            </a>
+            <a href="{{ url_for('reports_page') }}">
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span class="nav-copy"><strong>年間レポート</strong></span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-footer-dot" aria-hidden="true"></span>
+            <span><strong>ローカル保存</strong><small>データはこのPC内で管理</small></span>
+        </div>
+    </aside>
+
+    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop"
+            aria-label="メニューを閉じる" tabindex="-1"></button>
+
+    <div class="main-area">
+        <header class="mobile-header">
+            <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+                    aria-label="メニューを開く" aria-controls="app-sidebar" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="mobile-brand" href="{{ url_for('index') }}" aria-label="家計簿 ホーム">
+                <span class="brand-mark" aria-hidden="true">￥</span>
+                <strong>家計簿</strong>
+            </a>
+        </header>
+
+<main>
+
+        <section class="page-heading">
+            <div>
+                <h1>ホーム</h1>
+                <p>収入・支出・予算の状況をまとめて確認できます。</p>
+            </div>
+
+            <div class="page-heading-actions">
+                <button type="button" class="button outline home-customize-trigger"
+                        id="toggle-home-customizer" aria-expanded="false"
+                        aria-controls="home-customizer">
+                    <span aria-hidden="true">⚙</span> ホームをカスタマイズ
+                </button>
+                <button type="button" class="button primary"
+                        id="open-transaction">
+                    ＋ 収支を登録
+                </button>
+            </div>
+        </section>
+
+        <section class="panel home-customizer" id="home-customizer" hidden
+                 aria-label="ホーム画面のカスタマイズ">
+            <div class="panel-heading home-customizer-heading">
+                <div>
+                    <h2>ホームに表示する項目</h2>
+                    <p>表示したいカードにチェックを入れてください。設定はこのブラウザーに保存されます。</p>
+                </div>
+                <div class="home-customizer-actions">
+                    <button type="button" class="button outline" id="reset-home-layout">初期設定に戻す</button>
+                    <button type="button" class="button primary" id="close-home-customizer">閉じる</button>
+                </div>
+            </div>
+            <div class="home-customizer-options">
+                <label class="home-option"><input type="checkbox" data-widget-toggle="summary" checked><span>収支サマリー</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="calendar" checked><span>収支カレンダー</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="category" checked><span>カテゴリー別支出</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="budget" checked><span>今月あといくら使える？</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="quick" checked><span>よく使う支出をすばやく登録</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="upcoming" checked><span>支払予定</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="recent" checked><span>最近の取引</span></label>
+                <label class="home-option"><input type="checkbox" data-widget-toggle="comparison" checked><span>前月との比較</span></label>
+            </div>
+            <p class="home-customizer-status" id="home-customizer-status" role="status" aria-live="polite">設定は自動で保存されます。</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for kind, message in messages %}
+                        <div class="flash {{ kind }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- 月選択 -->
+        <section class="month-toolbar">
+            <div class="month-title">
+                <h2>{{ month[:4] }}年{{ month[5:7]|int }}月</h2>
+            </div>
+
+            <div class="month-navigation">
+                <a href="{{ url_for('index', month=previous_month) }}"
+                   class="month-arrow" data-smooth-month>‹</a>
+
+                <form method="get">
+                    <input type="month" name="month"
+                           value="{{ month }}" aria-label="表示する月">
+                    <button class="button dark">表示</button>
+                </form>
+
+                <a href="{{ url_for('index', month=next_month) }}"
+                   class="month-arrow" data-smooth-month>›</a>
+            </div>
+        </section>
+
+        <!-- 集計カード -->
+        <section class="summary-grid" data-home-widget="summary">
+
+            <article class="summary-card balance-card">
+                <span>収支残高</span>
+                <strong class="{{ 'positive' if totals.balance >= 0 else 'expense-text' }}">¥{{ "{:,}".format(totals.balance) }}</strong>
+                <small>収入 − 支出</small>
+            </article>
+
+            <article class="summary-card">
+                <span>収入</span>
+                <strong class="positive">
+                    ¥{{ "{:,}".format(totals.income) }}
+                </strong>
+                <small>表示月の収入合計</small>
+            </article>
+
+            <article class="summary-card">
+                <span>支出</span>
+                <strong>
+                    ¥{{ "{:,}".format(totals.expense) }}
+                </strong>
+                <small>表示月の支出合計</small>
+            </article>
+
+            <article class="summary-card">
+                <span>取引件数</span>
+                <strong>{{ totals.count }}<small>件</small></strong>
+                <small>表示月の登録件数</small>
+            </article>
+
+        </section>
+
+        <!-- カレンダーとカテゴリー別支出を横並び -->
+        <section class="dashboard-grid">
+
+            <article class="panel calendar-panel" data-home-widget="calendar">
+
+                <div class="panel-heading calendar-panel-heading">
+                    <div>
+                        <h2>収支カレンダー</h2>
+                    </div>
+
+                    <div class="calendar-heading-tools">
+                        <nav class="calendar-month-nav" aria-label="カレンダーの月移動">
+                            <a href="{{ url_for('index', month=previous_month) }}" aria-label="前月へ" title="前月" data-smooth-month>‹</a>
+                            <span>{{ month[:4] }}年{{ month[5:7]|int }}月</span>
+                            <a href="{{ url_for('index', month=next_month) }}" aria-label="翌月へ" title="翌月" data-smooth-month>›</a>
+                        </nav>
+                        <div class="calendar-legend">
+                        <span><i class="legend-income"></i>収入</span>
+                        <span><i class="legend-expense"></i>支出</span>
+                        <span><i class="legend-reminder"></i>予定</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calendar-grid">
+
+                    {% for day in ["月", "火", "水", "木", "金", "土", "日"] %}
+                        <div class="calendar-head
+                            {% if day == '土' %}saturday{% endif %}
+                            {% if day == '日' %}sunday{% endif %}">
+                            {{ day }}
+                        </div>
+                    {% endfor %}
+
+                    {% for week in calendar_weeks %}
+                        {% for cell in week %}
+
+                            {% if cell.day == 0 %}
+
+                                <div class="calendar-cell blank"></div>
+
+                            {% else %}
+
+                                <button type="button"
+                                    class="calendar-cell
+                                        {% if cell.weekday == 5 %}saturday{% endif %}
+                                        {% if cell.weekday == 6 %}sunday{% endif %}
+                                        {% if cell.is_today %}today{% endif %}"
+                                    data-day="{{ cell.date }}"
+                                    aria-label="{{ cell.date }} の記録を表示">
+
+                                    <strong>{{ cell.day }}</strong>
+
+                                    {% if cell.income %}
+                                        <small class="income-text">
+                                            +{{ "{:,}".format(cell.income) }}
+                                        </small>
+                                    {% endif %}
+
+                                    {% if cell.expense %}
+                                        <small class="expense-text">
+                                            -{{ "{:,}".format(cell.expense) }}
+                                        </small>
+                                    {% endif %}
+
+                                    {% if cell.has_reminder %}
+                                        <span class="reminder-dot">● 予定</span>
+                                    {% endif %}
+
+                                </button>
+
+                            {% endif %}
+
+                        {% endfor %}
+                    {% endfor %}
+
+                </div>
+
+                <p class="calendar-help">
+                    日付をクリックすると、その日の収支と支払予定を確認できます。
+                </p>
+
+            </article>
+
+            <article class="panel category-panel" data-home-widget="category">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>カテゴリー別支出</h2>
+                    </div>
+                </div>
+
+                {% if category_chart %}
+
+                    <div class="donut-chart-wrap">
+                        <svg class="category-donut" viewBox="0 0 140 140"
+                             role="img"
+                             aria-label="カテゴリー別支出の割合。支出合計は{{ '{:,}'.format(totals.expense) }}円です。">
+                            <circle class="donut-track" cx="70" cy="70" r="48"></circle>
+                            {% for item in category_chart %}
+                                <circle class="donut-segment" cx="70" cy="70" r="48"
+                                        fill="none" stroke="{{ item.color }}"
+                                        stroke-width="18"
+                                        stroke-dasharray="{{ item.dasharray }}"
+                                        stroke-dashoffset="{{ item.dashoffset }}"
+                                        transform="rotate(-90 70 70)"></circle>
+                            {% endfor %}
+                            <text class="donut-center-label" x="70" y="63">支出合計</text>
+                            <text class="donut-center-value" x="70" y="82">¥{{ "{:,}".format(totals.expense) }}</text>
+                        </svg>
+                    </div>
+
+                    <div class="category-list" aria-label="カテゴリー別支出金額">
+                        {% for item in category_chart %}
+                            <div class="category-item">
+                                <span class="category-swatch" style="--category-color: {{ item.color }}" aria-hidden="true"></span>
+                                <span class="category-name">{{ item.name }}</span>
+                                <strong class="category-amount">¥{{ "{:,}".format(item.total) }}</strong>
+                                <span class="category-share">{{ item.percent }}%</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <strong>支出データがありません</strong>
+                        <p>取引を登録すると内訳が表示されます。</p>
+                    </div>
+
+                {% endif %}
+
+                <a class="sub-link"
+                   href="{{ url_for('transactions_page', month=month) }}">
+                    取引履歴を確認する →
+                </a>
+
+            </article>
+
+        </section>
+
+        <!-- 予算の残額とクイック登録 -->
+        <section class="overview-tools-grid">
+            <article class="panel budget-overview-panel" data-home-widget="budget">
+                <div class="panel-heading">
+                    <div>
+                        <h2>今月あといくら使える？</h2>
+                    </div>
+                    <a class="sub-link" href="{{ url_for('manage_page', month=month) }}">予算を管理 →</a>
+                </div>
+                {% if budget_total > 0 %}
+                    <div class="budget-overview-amount {{ 'expense-text' if budget_remaining < 0 else 'positive' }}">
+                        {% if budget_remaining < 0 %}¥{{ "{:,}".format(-budget_remaining) }} 超過{% else %}¥{{ "{:,}".format(budget_remaining) }}{% endif %}
+                    </div>
+                    <div class="budget-overview-meta">
+                        <span>{{ budget_usage_label }} ¥{{ "{:,}".format(budget_used) }}</span>
+                        <span>予算 ¥{{ "{:,}".format(budget_total) }}</span>
+                    </div>
+                    <div class="bar-track budget-track">
+                        <div class="bar-fill {{ 'over-budget' if budget_remaining < 0 else '' }}" data-width="{{ [budget_percent, 100]|min }}"></div>
+                    </div>
+                    <div class="budget-overview-footer">
+                        <span>予算消化率 {{ budget_percent }}%</span>
+                        <small>{{ budget_basis }}</small>
+                    </div>
+                {% else %}
+                    <div class="empty-state compact-empty">
+                        <strong>まだ予算が設定されていません</strong>
+                        <p>月全体またはカテゴリー別の予算を設定すると、残りの金額を確認できます。</p>
+                        <a class="button outline" href="{{ url_for('manage_page', month=month) }}">予算を設定する</a>
+                    </div>
+                {% endif %}
+            </article>
+
+            <article class="panel quick-entry-panel" data-home-widget="quick">
+                <div class="panel-heading">
+                    <div>
+                        <h2>よく使う支出をすばやく登録</h2>
+                    </div>
+                </div>
+                <p class="quick-entry-help">カテゴリーを選ぶと、支出登録画面が開きます。</p>
+                <div class="quick-category-list">
+                    {% for category in quick_categories %}
+                        <button type="button" class="quick-category-button" data-quick-category="{{ category }}">＋ {{ category }}</button>
+                    {% endfor %}
+                </div>
+                <div class="favorite-category-area" id="favorite-category-area" hidden>
+                    <span class="favorite-category-label">お気に入り</span>
+                    <div class="favorite-category-list" id="favorite-category-shortcuts"></div>
+                </div>
+                <button type="button" class="button primary quick-all-button" id="quick-open-transaction">金額から登録する</button>
+            </article>
+        </section>
+
+        <!-- 支払予定と最近の取引 -->
+        <section class="secondary-grid">
+
+            <article class="panel" data-home-widget="upcoming">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>{{ upcoming_label }}</h2>
+                    </div>
+                    <a href="{{ url_for('manage_page', month=month) }}"
+                       class="sub-link">管理する →</a>
+                </div>
+
+                {% set ns = namespace(count=0) %}
+
+                {% for item in upcoming_payments %}
+                    {% if ns.count < 4 %}
+
+                        {% set ns.count = ns.count + 1 %}
+
+                        <div class="schedule-row">
+                            <div class="schedule-info">
+                                <strong>{{ item.title }}</strong>
+                                <small>
+                                    {{ item.occurrence_date }}
+                                    {% if item.is_overdue %}<span class="overdue-label">期限超過</span>{% elif item.occurrence_date == today %}<span class="due-today-label">今日</span>{% endif %}
+                                    {% if item.recurrence == 'monthly' %}
+                                        ・毎月
+                                    {% endif %}
+                                </small>
+                            </div>
+
+                            <strong>
+                                ¥{{ "{:,}".format(item.amount) }}
+                            </strong>
+                        </div>
+
+                    {% endif %}
+                {% endfor %}
+
+                {% if ns.count == 0 %}
+                    <div class="empty-state">
+                        <strong>未払いの予定はありません</strong>
+                        <p>支払予定は管理ページから追加できます。</p>
+                    </div>
+                {% else %}
+                    <div class="upcoming-total-row">
+                        <span>未払い予定の合計</span>
+                        <strong>¥{{ "{:,}".format(upcoming_total) }}</strong>
+                    </div>
+                {% endif %}
+
+            </article>
+
+            <article class="panel" data-home-widget="recent">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>最近の取引</h2>
+                    </div>
+                    <a href="{{ url_for('transactions_page', month=month) }}"
+                       class="sub-link">すべて見る →</a>
+                </div>
+
+                <div class="recent-list-scroll" aria-label="最近の取引一覧">
+                {% for item in recent_transactions %}
+
+                    <div class="recent-row">
+                        <div class="recent-info">
+                            <strong>{{ item.description or item.category }}</strong>
+                            <small>{{ item.transaction_date }}・{{ item.category }}</small>
+                        </div>
+
+                        <div class="recent-actions">
+                            <strong class="{{ 'positive' if item.kind == 'income' else 'expense-text' }}">
+                                {{ "+" if item.kind == "income" else "−" }}¥{{ "{:,}".format(item.amount) }}
+                            </strong>
+                            <form method="post" action="{{ url_for('duplicate_transaction', item_id=item.id) }}"
+                                  onsubmit="return confirm('この取引内容を今日の日付で再登録しますか？');">
+                                <input type="hidden" name="return_to" value="home">
+                                <input type="hidden" name="month" value="{{ month }}">
+                                <button class="text-button" type="submit" title="今日の日付で同じ内容を再登録">再登録</button>
+                            </form>
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <strong>取引はまだありません</strong>
+                        <p>収支を登録して記録を始めましょう。</p>
+                    </div>
+
+                {% endfor %}
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- 前月比較 -->
+        <section class="comparison-strip" data-home-widget="comparison">
+            <div>
+                <strong>前月の支出と比較</strong>
+                <small>{{ last_month }} ・ ¥{{ "{:,}".format(last_totals.expense) }}</small>
+            </div>
+
+            <div class="comparison-result {{ comparison_class }}">
+                {{ comparison_text }}
+            </div>
+        </section>
+
+    </main>
+    </div><!-- /.main-area -->
+</div><!-- /.app-shell -->
+
+
+<!-- =====================================
+     日付詳細ダイアログ
+     ===================================== -->
+
+<dialog id="day-dialog">
+
+    <div class="dialog-inner">
+
+        <div class="dialog-heading">
+            <div>
+                <h2 id="day-title">日付の詳細</h2>
+            </div>
+
+            <button type="button" class="close-dialog">×</button>
+        </div>
+
+        <div id="day-loading" class="empty-state">
+            読み込み中...
+        </div>
+
+        <div id="day-content" hidden>
+
+            <div class="dialog-actions left-actions">
+                <button type="button"
+                        class="button primary"
+                        id="day-add-transaction">
+                    ＋ 収支を追加
+                </button>
+
+                <button type="button"
+                        class="button outline"
+                        id="day-add-reminder">
+                    ＋ 支払予定を追加
+                </button>
+            </div>
+
+            <div id="day-transaction-list" class="day-transaction-scroll" aria-label="選択日の取引一覧"></div>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+
+<!-- =====================================
+     収支登録・編集
+     ===================================== -->
+
+<dialog id="transaction-dialog">
+
+    <div class="dialog-inner">
+
+        <div class="dialog-heading">
+            <div>
+                <h2 id="transaction-dialog-title">収支を登録</h2>
+            </div>
+
+            <button type="button" class="close-dialog">×</button>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('save_transaction') }}"
+              id="transaction-form">
+
+            <input type="hidden" name="transaction_id" value="">
+            <input type="hidden" name="return_to" value="home">
+            <input type="hidden" name="return_day" value="">
+
+            <div class="field transaction-kind-field">
+                <label>種類</label>
+
+                <div class="type-toggle">
+                    <label>
+                        <input type="radio" name="kind"
+                               value="expense" checked>
+                        <span>支出</span>
+                    </label>
+
+                    <label>
+                        <input type="radio" name="kind"
+                               value="income">
+                        <span>収入</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="entry-amount">金額</label>
+                <input id="entry-amount"
+                       type="text"
+                       name="amount"
+                       inputmode="numeric"
+                       pattern="[0-9]*"
+                       maxlength="12"
+                       autocomplete="off"
+                       placeholder="例：3000"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="entry-category">カテゴリー</label>
+                <select id="entry-category" name="category" required>
+
+                    {% for category in expense_categories %}
+                        {% if category != 'その他' %}
+                            <option value="{{ category }}"
+                                    data-kind="expense"
+                                    {% if category == '食費' %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% for category in income_categories %}
+                        {% if category != 'その他' %}
+                            <option value="{{ category }}"
+                                    data-kind="income">
+                                {{ category }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+
+                    <option value="その他" data-kind="both">
+                        その他
+                    </option>
+
+                </select>
+                <button type="button" class="text-button favorite-toggle" id="toggle-favorite-category" aria-pressed="false">☆ このカテゴリーをお気に入りに追加</button>
+            </div>
+
+            <div class="field">
+                <label for="entry-date">日付</label>
+                <input id="entry-date"
+                       type="date"
+                       name="transaction_date"
+                       value="{{ today }}"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="entry-payment">支払い方法</label>
+                <select id="entry-payment" name="payment_method">
+                    {% for method in payment_methods %}
+                        <option value="{{ method }}" {% if method == default_payment_method %}selected{% endif %}>{{ method }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field transaction-description-field">
+                <label for="entry-description">メモ</label>
+                <input id="entry-description"
+                       type="text"
+                       name="description"
+                       maxlength="100"
+                       placeholder="任意">
+            </div>
+
+            <div class="dialog-actions transaction-dialog-actions">
+                <button type="button" class="button outline" data-close-dialog>
+                    キャンセル
+                </button>
+
+                <button type="submit" class="button primary">
+                    保存する
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</dialog>
+
+
+<!-- =====================================
+     支払予定登録
+     ===================================== -->
+
+<dialog id="reminder-dialog">
+
+    <div class="dialog-inner">
+
+        <div class="dialog-heading">
+            <h2>支払予定を登録</h2>
+            <button type="button" class="close-dialog">×</button>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('save_reminder') }}">
+
+            <div class="field">
+                <label>予定名</label>
+                <input name="title"
+                       placeholder="例：携帯電話料金"
+                       required>
+            </div>
+
+            <div class="field">
+                <label>金額</label>
+                <input name="amount"
+                       type="number"
+                       min="0"
+                       value="0">
+            </div>
+
+            <div class="field">
+                <label>支払日</label>
+                <input id="reminder-date"
+                       name="due_date"
+                       type="date"
+                       required>
+            </div>
+
+            <div class="field">
+                <label>カテゴリー</label>
+                <select name="category">
+                    {% for category in expense_categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>支払い方法</label>
+                <select name="payment_method">
+                    {% for method in payment_methods %}
+                        <option value="{{ method }}">{{ method }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>繰り返し</label>
+                <select name="recurrence">
+                    <option value="none">一度だけ</option>
+                    <option value="monthly">毎月繰り返す</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>メモ</label>
+                <input name="note" maxlength="200">
+            </div>
+
+            <div class="dialog-actions">
+                <button type="button" class="button outline" data-close-dialog>
+                    キャンセル
+                </button>
+
+                <button type="submit" class="button primary">
+                    登録する
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</dialog>
+
+
+<!-- =====================================
+     JavaScript
+     ===================================== -->
+
+<script data-page-init="index">
+(() => {
+const transactionDialog = document.getElementById("transaction-dialog");
+const reminderDialog = document.getElementById("reminder-dialog");
+const dayDialog = document.getElementById("day-dialog");
+
+const transactionForm = document.getElementById("transaction-form");
+
+const dayTitle = document.getElementById("day-title");
+const dayLoading = document.getElementById("day-loading");
+const dayContent = document.getElementById("day-content");
+const dayList = document.getElementById("day-transaction-list");
+
+let currentDay = "";
+
+
+/* -------------------------------
+   グラフ表示
+-------------------------------- */
+
+document.querySelectorAll("[data-width]").forEach((bar) => {
+    const value = Number(bar.dataset.width);
+
+    if (Number.isFinite(value)) {
+        bar.style.width = Math.min(100, Math.max(0, value)) + "%";
+    }
+});
+
+
+/* -------------------------------
+   ダイアログ共通
+-------------------------------- */
+
+document.querySelectorAll(".close-dialog, [data-close-dialog]").forEach((button) => {
+    button.addEventListener("click", () => {
+        const dialog = button.closest("dialog");
+
+        if (dialog && dialog.open) {
+            dialog.close();
+        }
+    });
+});
+
+
+/* -------------------------------
+   カテゴリーの切り替え
+-------------------------------- */
+
+function updateCategories() {
+
+    const selected = transactionForm.querySelector(
+        'input[name="kind"]:checked'
+    );
+
+    if (!selected) return;
+
+    const kind = selected.value;
+    const select = document.getElementById("entry-category");
+
+    let validSelection = false;
+
+    Array.from(select.options).forEach((option) => {
+
+        const available =
+            option.dataset.kind === kind ||
+            option.dataset.kind === "both";
+
+        option.disabled = !available;
+        option.hidden = !available;
+
+        if (available && option.selected) {
+            validSelection = true;
+        }
+    });
+
+    if (!validSelection) {
+        const first = Array.from(select.options).find(
+            option => !option.disabled
+        );
+
+        if (first) first.selected = true;
+    }
+}
+
+transactionForm.querySelectorAll(
+    'input[name="kind"]'
+).forEach((radio) => {
+    radio.addEventListener("change", () => {
+        updateCategories();
+        saveTransactionDefaults();
+    });
+});
+
+const transactionDefaultsKey = "kakeibo.transactionDefaults.v1";
+const favoriteCategoriesKey = "kakeibo.favoriteCategories.v1";
+function readStoredObject(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "null");
+        return value && typeof value === "object" ? value : fallback;
+    } catch (error) {
+        return fallback;
+    }
+}
+function saveTransactionDefaults() {
+    try {
+        const kind = transactionForm.querySelector('input[name="kind"]:checked')?.value || "expense";
+        localStorage.setItem(transactionDefaultsKey, JSON.stringify({
+            kind,
+            category: document.getElementById("entry-category").value,
+            payment_method: document.getElementById("entry-payment").value
+        }));
+    } catch (error) {
+        // ストレージが利用できない場合も登録操作は継続する。
+    }
+}
+function getFavoriteCategories() {
+    const value = readStoredObject(favoriteCategoriesKey, []);
+    return Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
+}
+function setFavoriteCategories(items) {
+    try { localStorage.setItem(favoriteCategoriesKey, JSON.stringify([...new Set(items)])); } catch (error) {}
+}
+function renderFavoriteCategories() {
+    const holder = document.getElementById("favorite-category-shortcuts");
+    const area = document.getElementById("favorite-category-area");
+    if (!holder || !area) return;
+    holder.replaceChildren();
+    const expenseOptions = Array.from(document.getElementById("entry-category").options)
+        .filter(option => option.dataset.kind === "expense" || option.dataset.kind === "both")
+        .map(option => option.value);
+    const favorites = getFavoriteCategories().filter(category => expenseOptions.includes(category));
+    favorites.forEach((category) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "quick-category-button favorite-quick-button";
+        button.textContent = "＋ " + category;
+        button.addEventListener("click", () => openNewTransaction("", category));
+        holder.appendChild(button);
+    });
+    area.hidden = favorites.length === 0;
+}
+function updateFavoriteToggle() {
+    const button = document.getElementById("toggle-favorite-category");
+    const selectedKind = transactionForm.querySelector('input[name="kind"]:checked')?.value;
+    const category = document.getElementById("entry-category").value;
+    const favorites = getFavoriteCategories();
+    if (selectedKind !== "expense") {
+        button.disabled = true;
+        button.textContent = "お気に入り登録は支出カテゴリーのみ対応しています";
+        button.setAttribute("aria-pressed", "false");
+        return;
+    }
+    button.disabled = false;
+    const active = favorites.includes(category);
+    button.textContent = active ? "★ お気に入りから削除" : "☆ お気に入りに追加";
+    button.setAttribute("aria-pressed", String(active));
+}
+
+/* -------------------------------
+   収支登録フォーム
+-------------------------------- */
+
+function openNewTransaction(day, quickCategory) {
+    transactionForm.reset();
+    transactionForm.querySelector('[name="transaction_id"]').value = "";
+    transactionForm.querySelector('[name="return_to"]').value = "home";
+    transactionForm.querySelector('[name="return_day"]').value = day || "";
+    transactionForm.querySelector('input[value="expense"]').checked = true;
+    document.getElementById("transaction-dialog-title").textContent = "収支を登録";
+    document.getElementById("entry-date").value = day || "{{ today }}";
+
+    const defaults = readStoredObject(transactionDefaultsKey, {});
+    if (!quickCategory && (defaults.kind === "income" || defaults.kind === "expense")) {
+        transactionForm.querySelector(`input[name="kind"][value="${defaults.kind}"]`).checked = true;
+    }
+    updateCategories();
+    const categorySelect = document.getElementById("entry-category");
+    if (quickCategory) {
+        transactionForm.querySelector('input[name="kind"][value="expense"]').checked = true;
+        updateCategories();
+        categorySelect.value = quickCategory;
+    } else if (defaults.category && Array.from(categorySelect.options).some(option => option.value === defaults.category && !option.disabled)) {
+        categorySelect.value = defaults.category;
+    }
+    const paymentSelect = document.getElementById("entry-payment");
+    const preferredPayment = defaults.payment_method || {{ default_payment_method|tojson }};
+    if (Array.from(paymentSelect.options).some(option => option.value === preferredPayment)) {
+        paymentSelect.value = preferredPayment;
+    }
+    updateCategories();
+    updateFavoriteToggle();
+    transactionDialog.showModal();
+    requestAnimationFrame(() => document.getElementById("entry-amount").focus());
+}
+
+
+
+function openEditTransaction(item) {
+
+    transactionForm.reset();
+
+    transactionForm.querySelector(
+        '[name="transaction_id"]'
+    ).value = item.id;
+    transactionForm.querySelector('[name="return_to"]').value = "home";
+    transactionForm.querySelector('[name="return_day"]').value = currentDay || "";
+
+    transactionForm.querySelector(
+        `input[name="kind"][value="${item.kind}"]`
+    ).checked = true;
+
+    document.getElementById("entry-amount").value =
+        item.amount;
+
+    document.getElementById("entry-date").value =
+        item.transaction_date || currentDay;
+
+    document.getElementById("entry-category").value =
+        item.category;
+
+    document.getElementById("entry-payment").value =
+        item.payment_method;
+
+    document.getElementById("entry-description").value =
+        item.description || "";
+
+    document.getElementById("transaction-dialog-title").textContent =
+        "取引を編集";
+
+    updateCategories();
+
+    dayDialog.close();
+
+    updateFavoriteToggle();
+    transactionDialog.showModal();
+    requestAnimationFrame(() => document.getElementById("entry-amount").focus());
+}
+
+
+document.getElementById("open-transaction")
+    .addEventListener("click", () => {
+        openNewTransaction("");
+    });
+
+document.getElementById("quick-open-transaction")
+    .addEventListener("click", () => openNewTransaction(""));
+
+document.querySelectorAll("[data-quick-category]").forEach((button) => {
+    button.addEventListener("click", () => {
+        openNewTransaction("", button.dataset.quickCategory);
+    });
+});
+
+document.getElementById("entry-category").addEventListener("change", () => {
+    updateFavoriteToggle();
+    saveTransactionDefaults();
+});
+document.getElementById("entry-payment").addEventListener("change", saveTransactionDefaults);
+document.getElementById("toggle-favorite-category").addEventListener("click", () => {
+    const selectedKind = transactionForm.querySelector('input[name="kind"]:checked')?.value;
+    if (selectedKind !== "expense") return;
+    const category = document.getElementById("entry-category").value;
+    let favorites = getFavoriteCategories();
+    favorites = favorites.includes(category) ? favorites.filter(item => item !== category) : [...favorites, category];
+    setFavoriteCategories(favorites);
+    updateFavoriteToggle();
+    renderFavoriteCategories();
+});
+transactionForm.addEventListener("submit", saveTransactionDefaults);
+renderFavoriteCategories();
+
+/* -------------------------------
+   カレンダーの日付選択
+   ページ全体を再読み込みしない
+-------------------------------- */
+
+async function openDay(day) {
+
+    currentDay = day;
+
+    dayTitle.textContent = formatDate(day);
+
+    dayLoading.hidden = false;
+    dayLoading.textContent = "読み込み中...";
+    dayContent.hidden = true;
+
+    dayDialog.showModal();
+
+    try {
+
+        const response = await fetch(
+            "/api/day/" + encodeURIComponent(day),
+            {
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("データを取得できませんでした。");
+        }
+
+        const data = await response.json();
+
+        drawDayDetails(data);
+
+        dayLoading.hidden = true;
+        dayContent.hidden = false;
+
+    } catch (error) {
+
+        dayLoading.textContent =
+            "読み込みに失敗しました。ページを再読み込みしてください。";
+
+    }
+}
+
+
+/* -------------------------------
+   日付詳細を描画
+   HTML文字列を直接挿入せず安全に生成
+-------------------------------- */
+
+function formatDate(value) {
+
+    const parts = value.split("-");
+
+    return `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日`;
+}
+
+
+function money(value) {
+    return "¥" + Number(value).toLocaleString("ja-JP");
+}
+
+
+function createElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+
+function drawDayDetails(data) {
+
+    dayList.replaceChildren();
+
+    const heading = createElement(
+        "div",
+        "day-section-title",
+        "取引履歴"
+    );
+
+    dayList.appendChild(heading);
+
+    if (data.transactions.length === 0) {
+
+        dayList.appendChild(
+            createElement(
+                "p",
+                "empty-message",
+                "この日の取引はありません。"
+            )
+        );
+
+    }
+
+    data.transactions.forEach((item) => {
+
+        const row = createElement("div", "day-entry");
+
+        const info = createElement("div", "day-entry-info");
+
+        info.appendChild(
+            createElement(
+                "strong",
+                "",
+                item.description || item.category
+            )
+        );
+
+        info.appendChild(
+            createElement(
+                "small",
+                "",
+                item.category + "・" + item.payment_method
+            )
+        );
+
+        const amount = createElement(
+            "strong",
+            item.kind === "income" ? "positive" : "expense-text",
+            (item.kind === "income" ? "+" : "−") + money(item.amount)
+        );
+
+        const editButton = createElement(
+            "button",
+            "text-button",
+            "編集"
+        );
+
+        editButton.type = "button";
+
+        editButton.addEventListener("click", () => {
+            openEditTransaction(item);
+        });
+
+        const deleteForm = document.createElement("form");
+        deleteForm.method = "post";
+        deleteForm.action = "/delete/" + item.id;
+
+        const monthInput = document.createElement("input");
+        monthInput.type = "hidden";
+        monthInput.name = "month";
+        monthInput.value = currentDay.slice(0, 7);
+        const returnInput = document.createElement("input");
+        returnInput.type = "hidden";
+        returnInput.name = "return_to";
+        returnInput.value = "home";
+        const returnDayInput = document.createElement("input");
+        returnDayInput.type = "hidden";
+        returnDayInput.name = "return_day";
+        returnDayInput.value = currentDay;
+
+        const deleteButton = createElement(
+            "button",
+            "delete-action",
+            "削除"
+        );
+
+        deleteButton.type = "submit";
+
+        deleteForm.append(monthInput, returnInput, returnDayInput, deleteButton);
+
+        deleteForm.addEventListener("submit", (event) => {
+            if (!confirm("この取引を削除しますか？")) {
+                event.preventDefault();
+            }
+        });
+
+        row.append(
+            info,
+            amount,
+            editButton,
+            deleteForm
+        );
+
+        dayList.appendChild(row);
+    });
+
+
+    const reminderHeading = createElement(
+        "div",
+        "day-section-title",
+        "支払予定"
+    );
+
+    dayList.appendChild(reminderHeading);
+
+    if (data.reminders.length === 0) {
+
+        dayList.appendChild(
+            createElement(
+                "p",
+                "empty-message",
+                "支払予定はありません。"
+            )
+        );
+    }
+
+    data.reminders.forEach((item) => {
+
+        const row = createElement("div", "day-entry reminder-entry");
+
+        const info = createElement("div", "day-entry-info");
+
+        info.appendChild(
+            createElement("strong", "", item.title)
+        );
+
+        info.appendChild(
+            createElement(
+                "small",
+                "",
+                item.recurrence === "monthly" ? "毎月繰り返し" : "一度だけ"
+            )
+        );
+
+        row.append(
+            info,
+            createElement(
+                "strong",
+                "",
+                money(item.amount)
+            )
+        );
+
+        const statusForm = document.createElement("form");
+        statusForm.method = "post";
+        statusForm.action = "/reminder/toggle/" + item.id;
+
+        const dueInput = document.createElement("input");
+        dueInput.type = "hidden";
+        dueInput.name = "due_date";
+        dueInput.value = item.occurrence_date;
+
+        const monthInput = document.createElement("input");
+        monthInput.type = "hidden";
+        monthInput.name = "month";
+        monthInput.value = currentDay.slice(0, 7);
+
+        const returnInput = document.createElement("input");
+        returnInput.type = "hidden";
+        returnInput.name = "return_to";
+        returnInput.value = "home";
+        const returnDayInput = document.createElement("input");
+        returnDayInput.type = "hidden";
+        returnDayInput.name = "return_day";
+        returnDayInput.value = currentDay;
+
+        const statusButton = createElement(
+            "button",
+            "text-button",
+            item.is_paid ? "未払いに戻す（記録も取消）" : "支払済みにして支出登録"
+        );
+
+        statusButton.type = "submit";
+
+        statusForm.append(
+            dueInput,
+            monthInput,
+            returnInput,
+            returnDayInput,
+            statusButton
+        );
+        statusForm.addEventListener("submit", (event) => {
+            if (item.is_paid && !confirm("未払いに戻すと、この予定から自動登録された支出記録も削除されます。続けますか？")) {
+                event.preventDefault();
+            }
+        });
+
+        row.appendChild(statusForm);
+        dayList.appendChild(row);
+    });
+}
+
+
+// カレンダーの日付ボタン
+document.querySelectorAll("[data-day]").forEach((button) => {
+
+    button.addEventListener("click", () => {
+        openDay(button.dataset.day);
+    });
+
+});
+
+
+/* -------------------------------
+   日付選択後の追加
+-------------------------------- */
+
+document.getElementById("day-add-transaction")
+    .addEventListener("click", () => {
+
+        dayDialog.close();
+        openNewTransaction(currentDay);
+        transactionForm.querySelector('[name="return_day"]').value = currentDay;
+
+    });
+
+
+document.getElementById("day-add-reminder")
+    .addEventListener("click", () => {
+
+        dayDialog.close();
+
+        const form = document.querySelector(
+            "#reminder-dialog form"
+        );
+
+        form.reset();
+
+        document.getElementById("reminder-date").value =
+            currentDay;
+
+        reminderDialog.showModal();
+
+    });
+
+const returnDayFromServer = {{ return_day|tojson }};
+if (returnDayFromServer) {
+    const validDay = /^\d{4}-\d{2}-\d{2}$/.test(returnDayFromServer);
+    if (validDay) openDay(returnDayFromServer);
+}
+
+})();
+</script>
+
+</body>
+</html>

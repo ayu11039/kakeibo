@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>エラー | 家計簿</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css', v='20261214-v13-ux') }}">
+</head>
+<body>
+
+<div class="error-shell">
+    <main>
+        <section class="panel error-panel">
+            <h1>ページを表示できませんでした</h1>
+            <p>{{ message }}</p>
+
+            <a href="{{ url_for('index') }}"
+               class="button primary">
+                ホームに戻る
+            </a>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>
