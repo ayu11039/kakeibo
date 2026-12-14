@@ -54,6 +54,14 @@ class FlaskStub:
             return fn
         return decorator
 
+    def before_request(self, fn):
+        self.before_request_func = fn
+        return fn
+
+    def context_processor(self, fn):
+        self.context_processor_func = fn
+        return fn
+
     def run(self, **kwargs):
         return None
 
