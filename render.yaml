@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ayu11039-kakeibo
+    runtime: python
+    region: singapore
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: kakeibo-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: KAKEIBO_DB_PATH
+        value: /var/data/kakeibo.db
+      - key: KAKEIBO_REQUIRE_AUTH
+        value: "true"
+      - key: KAKEIBO_USERNAME
+        sync: false
+      - key: KAKEIBO_PASSWORD
+        sync: false
+      - key: KAKEIBO_SECRET_KEY
+        generateValue: true
