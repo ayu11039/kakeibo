@@ -1,55 +1,75 @@
-# 家計簿アプリ Ver.14（Python + Flask）
+# 家計簿アプリ Ver.15（Python + Flask）
 
-このリポジトリの本体は **Python + Flask + SQLite** で動く家計簿アプリです。Pythonファイル kakeibo.py と templates/、static/ を使います。
+**同じPythonアプリ本体を、VS Code開発・Windowsデスクトップ版・Web公開で共通利用します。**  
+画面は元のFlask/JinjaテンプレートとCSSを使用します。ブラウザーだけで動く別HTML版には置き換えません。
 
-## ローカルで起動する
+## 1. VS Codeで開発・実行
 
-Windowsではリポジトリをダウンロード・展開して、run.bat を実行します。ブラウザーで http://127.0.0.1:5000 を開きます。
+### 最初の準備
+1. Python 3.10以上とVS Codeをインストールします。
+2. GitHubからこのリポジトリをクローンするか、ZIPでダウンロードします。
+3. Windowsでは setup_vscode.bat を実行します（.venv と必要ライブラリを準備）。
+4. VS Codeでプロジェクトフォルダーを開きます。
+5. Python interpreterに .venv を選択します。
 
-手動で起動する場合：
+### 実行・デバッグ
+- ターミナルから：`.venv\Scripts\python.exe kakeibo.py`
+- VS Codeの実行とデバッグ：**家計簿 Flask（ローカル）**
+- ブラウザー：http://127.0.0.1:5000
+- テスト：`.venv\Scripts\python.exe -m unittest discover -s tests -v`
 
-```powershell
-python -m pip install -r requirements.txt
-python kakeibo.py
-```
+ローカルのSQLiteはプロジェクト直下の kakeibo.db に保存されます。Gitには追加されません。
 
-## 画面・機能
+## 2. Windowsデスクトップアプリ（EXE）
 
-- ホーム：4つの収支サマリー、月選択、カレンダー、カテゴリー別支出、予算残額、ホームカスタマイズ
-- 取引履歴：収支の登録・編集・削除・検索・CSV出力
-- 支払・予算管理：月全体／カテゴリー別予算、支払予定、貯金目標、カテゴリー・支払方法の管理
-- 年間レポート：年間の収入・支出・収支
-- バックアップ：SQLiteデータをJSONで出力・復元
+### ビルド
+Windowsで build_windows.bat を実行します。PyInstallerが依存ライブラリとテンプレート・CSSをまとめ、dist/Kakeibo/Kakeibo.exe を生成します。
 
-## GitHub Pagesについて
+### 利用
+1. dist/Kakeibo フォルダーを開き、Kakeibo.exe をダブルクリックします。
+2. ブラウザーが自動で起動します。
+3. 終了するときは起動した黒いウィンドウで Ctrl+C を押します。
 
-GitHub Pagesは静的サイトのホスティングです。サーバー側のPythonやFlaskは実行できません。そのため、https://ayu11039.github.io/kakeibo/ をPython版アプリの実行先にすることはできません。前回追加したブラウザーだけで動く別HTML版は削除し、Python版を正本に戻しています。
+**Kakeibo.exeと_internalフォルダーはセットで必要です。**
 
-## Python版をWeb公開する設定（Render）
+EXE版のSQLiteは Windows の %LOCALAPPDATA%\Kakeibo\kakeibo.db に保存します。アプリ本体の更新・再ビルドでデータベースが消えないようにしています。ローカル版（VS Code）とは保存先が異なります。必要に応じてJSONバックアップを介してデータを移行してください。
 
-リポジトリにはRender用の render.yaml とGunicorn用の wsgi.py を用意しています。
+GitHub ActionsはWindows環境でEXEをビルドしてZIPをArtifactsとして出力します。
 
-1. Renderにサインインし、GitHubリポジトリ ayu11039/kakeibo からBlueprintを作成します。
-2. KAKEIBO_USERNAME にログイン名、KAKEIBO_PASSWORD に長くて推測されにくいパスワードを設定します。
-3. Blueprintに表示される料金と内容を確認してから作成・デプロイします。
-4. 発行された onrender.com のURLを開き、ブラウザーの認証画面でログインします。
+## 3. Web公開（Render）
 
-この構成はSQLiteを /var/data/kakeibo.db に置き、Renderの永続ディスクに保存します。Web公開ではBasic認証とCSRF対策を有効にします。Renderの環境変数に秘密鍵を置き、パスワードや秘密鍵をGitHubへコミットしません。
+GitHub Pagesは静的サイト用で、Python/Flaskサーバーを実行できません。Python版を公開するにはRenderなどのPython対応Web Serviceが必要です。
 
-**料金・データ保存の注意：** Renderの無料Webサービスには永続ディスクを付けられません。SQLiteをそのまま置くと再起動・再デプロイでデータが消えるため、この設定はStarterの有料Webサービスと1GB永続ディスクを指定しています。作成前にRenderの最新料金を必ず確認してください。無料のまま実データを保存する用途には使わないでください。
+このリポジトリには次のファイルがあります：
+- render.yaml：Render Blueprint（Web Service・SQLite永続ディスク・環境変数）
+- wsgi.py：Gunicornエントリーポイント
+- requirements-render.txt：Webサーバー依存
+- README-DEPLOY-WEB.md：Web公開とデータ移行の手順
 
-Renderサービスは、アカウントの作成・GitHub接続・料金の承認が必要なため、このリポジトリから自動作成していません。
+### 公開手順
+1. Renderにサインインし、GitHubの ayu11039/kakeibo を接続してBlueprintを作成します。
+2. Blueprintに表示されるサービス・ディスク料金を確認します。
+3. KAKEIBO_USERNAME と KAKEIBO_PASSWORD に、この家計簿専用の強固な認証情報を入力します。
+4. デプロイし、発行された onrender.com のURLからログインします。
+5. ローカル版の「支払・予算管理」>「データのバックアップ」でJSONを出力し、Web版で復元します。
 
-## データについて
+Web版ではBasic認証とCSRF対策を有効にし、SQLiteを /var/data/kakeibo.db に保存します。Renderの永続ディスクは有料Web Serviceでのみ利用できます。ディスクなしのFree Web Serviceはファイルが再起動・デプロイで消えるため、実データ保管には使わないでください。料金の目安は Render公式価格で0.5 CPU / 512 MBのWeb Serviceが月額7 USD、1GB SSDが月額0.25 USDです。契約前に必ず公式料金を確認してください。
 
-- kakeibo.db とバックアップファイルは .gitignore でGit管理対象外にしています。家計データをリポジトリへ追加しないでください。
-- 既存のローカル版データベースをWeb版へ移す場合は、ローカルアプリの「バックアップ」からJSONを出力し、Web版の「バックアップ復元」から読み込んでください。
-- Web公開後も定期的にJSONバックアップをPCなど別の場所へ保存してください。
-- Web公開用のユーザー名・パスワードは他サービスと使い回さないでください。
+サービスの作成、GitHub連携、認証情報の登録、料金承認はアカウント所有者による操作が必要です。このリポジトリにはデプロイ設定を準備していますが、Renderサービス自体はまだ作成していません。
+
+## データ保護・移行
+
+- ローカル開発版：プロジェクト直下の kakeibo.db
+- Windows EXE版：%LOCALAPPDATA%\Kakeibo\kakeibo.db
+- Web版：Render永続ディスクの /var/data/kakeibo.db
+- それぞれの間で自動同期はしません。アプリ内のJSONバックアップ／復元で移行してください。
+- 既存の kakeibo.db を削除・上書きしないでください。
+- 定期的にJSONバックアップを別の場所にも保存してください。
+- 家計データ、秘密鍵、パスワードをGitHubへコミットしないでください。
 
 ## テスト
 
 ```powershell
+python -m py_compile kakeibo.py launcher.py wsgi.py
 python -m unittest discover -s tests -v
-python -m py_compile kakeibo.py wsgi.py
 ```
