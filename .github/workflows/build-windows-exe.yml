@@ -1,0 +1,50 @@
+name: Windows EXE build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install desktop dependencies
+        run: python -m pip install -r requirements-desktop.txt
+      - name: Check Python syntax
+        run: python -m py_compile kakeibo.py launcher.py wsgi.py smoke_test.py smoke_test_auth.py
+      - name: Run Flask smoke test
+        run: python smoke_test.py
+      - name: Run hosted Auth and CSRF smoke test
+        env:
+          KAKEIBO_REQUIRE_AUTH: "true"
+          KAKEIBO_USERNAME: kakeibo-smoke-user
+          KAKEIBO_PASSWORD: kakeibo-smoke-password
+          KAKEIBO_SECRET_KEY: smoke-test-only-secret-key
+        run: python smoke_test_auth.py
+      - name: Run regression suite
+        run: python -m unittest discover -s tests -v
+      - name: Build desktop app
+        run: python -m PyInstaller --noconfirm --clean Kakeibo.spec
+      - name: Add Windows guide and create ZIP
+        shell: pwsh
+        run: |
+          Copy-Item README-WINDOWS.txt dist/Kakeibo/README-WINDOWS.txt
+          Compress-Archive -Path dist/Kakeibo -DestinationPath dist/Kakeibo-Windows.zip -Force
+          if (-not (Test-Path dist/Kakeibo/Kakeibo.exe)) { throw "Kakeibo.exe was not created." }
+      - name: Upload Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: kakeibo-windows-exe
+          path: dist/Kakeibo-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
