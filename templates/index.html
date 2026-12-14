@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% if csrf_enabled %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
     <meta name="theme-color" content="#263646">
     <title>家計簿 | ホーム</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214-v13-ux-budgetcompact') }}">
