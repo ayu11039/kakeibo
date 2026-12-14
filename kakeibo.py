@@ -9,6 +9,7 @@ import math
 import os
 import secrets
 import hmac
+import sys
 import shutil
 import sqlite3
 from contextlib import contextmanager
@@ -32,7 +33,16 @@ from flask import (
 # =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.environ.get("KAKEIBO_DB_PATH", str(BASE_DIR / "kakeibo.db"))).expanduser()
+
+# Source mode stores SQLite beside the project. The Windows EXE stores it in
+# the user's LocalAppData so application updates never overwrite user data.
+if os.environ.get("KAKEIBO_DB_PATH"):
+    DB_PATH = Path(os.environ["KAKEIBO_DB_PATH"]).expanduser()
+elif getattr(sys, "frozen", False):
+    local_app_data = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    DB_PATH = local_app_data / "Kakeibo" / "kakeibo.db"
+else:
+    DB_PATH = BASE_DIR / "kakeibo.db"
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("KAKEIBO_SECRET_KEY") or secrets.token_hex(32)
@@ -1814,7 +1824,7 @@ def restore_backup():
 
     # 復元直前のDBも自動保存して、万一に備える。
     if DB_PATH.exists():
-        safety_path = BASE_DIR / f"kakeibo_before_restore_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
+        safety_path = DB_PATH.parent / f"kakeibo_before_restore_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
         shutil.copy2(DB_PATH, safety_path)
 
     try:
