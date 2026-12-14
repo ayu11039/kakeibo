@@ -1,0 +1,41 @@
+name: Windows downloadable package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install local dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m py_compile kakeibo.py wsgi.py
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Build Windows ZIP
+        shell: bash
+        run: |
+          mkdir -p dist/kakeibo_ver14
+          cp kakeibo.py requirements.txt run.bat run_tests.bat README.md APPLY_GUIDE.txt TEST_RESULTS.txt render.yaml requirements-render.txt wsgi.py .gitignore dist/kakeibo_ver14/
+          cp -R templates static tests dist/kakeibo_ver14/
+          cd dist
+          zip -r kakeibo_ver14_windows.zip kakeibo_ver14
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: kakeibo-ver14-windows
+          path: dist/kakeibo_ver14_windows.zip
+          if-no-files-found: error
+          retention-days: 14
