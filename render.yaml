@@ -3,11 +3,11 @@ services:
     name: ayu11039-kakeibo
     runtime: python
     region: singapore
-    plan: starter
+    plan: 0.5c-512mb
     buildCommand: pip install -r requirements-render.txt
     startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
     healthCheckPath: /healthz
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     disk:
       name: kakeibo-data
       mountPath: /var/data
