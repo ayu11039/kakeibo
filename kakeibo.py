@@ -8,6 +8,7 @@ import json
 import math
 import os
 import secrets
+import hmac
 import shutil
 import sqlite3
 from contextlib import contextmanager
@@ -21,21 +22,61 @@ from flask import (
     jsonify,
     redirect,
     render_template,
+    jsonify,
     request,
     send_file,
     url_for,
 )
+from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # =====================================
 # 1. 基本設定
 # =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "kakeibo.db"
+DB_PATH = Path(os.environ.get("KAKEIBO_DB_PATH", str(BASE_DIR / "kakeibo.db"))).expanduser()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("KAKEIBO_SECRET_KEY") or secrets.token_hex(32)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
+app.config["REQUIRE_AUTH"] = os.environ.get("KAKEIBO_REQUIRE_AUTH", "false").lower() == "true"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER"))
+if os.environ.get("RENDER"):
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# The hosted version requires a single-user HTTP Basic Auth gate and CSRF tokens.
+if app.config["REQUIRE_AUTH"]:
+    CSRFProtect(app)
+
+@app.context_processor
+def inject_security_template_values():
+    return {"csrf_enabled": app.config["REQUIRE_AUTH"]}
+
+@app.before_request
+def protect_hosted_app():
+    if not app.config["REQUIRE_AUTH"] or request.endpoint in {"healthz", "static"}:
+        return None
+    expected_user = os.environ.get("KAKEIBO_USERNAME", "")
+    expected_password = os.environ.get("KAKEIBO_PASSWORD", "")
+    if not expected_user or not expected_password:
+        return "アプリの認証設定が完了していません。管理者に環境変数を設定してください。", 503
+    auth = request.authorization
+    if (
+        not auth
+        or auth.type.lower() != "basic"
+        or not hmac.compare_digest(auth.username or "", expected_user)
+        or not hmac.compare_digest(auth.password or "", expected_password)
+    ):
+        return (
+            "この家計簿を利用するには認証が必要です。",
+            401,
+            {"WWW-Authenticate": 'Basic realm="Kakeibo", charset="UTF-8"'},
+        )
+    return None
+
 BACKUP_SCHEMA_VERSION = 1
 
 EXPENSE_CATEGORIES = [
@@ -87,6 +128,7 @@ def get_budget_categories(conn) -> list[str]:
 
 @contextmanager
 def get_db() -> Iterator[sqlite3.Connection]:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
 
@@ -103,7 +145,7 @@ def get_db() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     # 既存データを持つDBを初めて更新する前に、元ファイルを一度だけ保護する。
     if DB_PATH.exists():
-        backup_path = BASE_DIR / "kakeibo_before_upgrade.bak"
+        backup_path = DB_PATH.with_name("kakeibo_before_upgrade.bak")
         if not backup_path.exists():
             shutil.copy2(DB_PATH, backup_path)
 
@@ -1997,6 +2039,16 @@ def server_error(error):
         "error.html",
         message="処理中にエラーが発生しました。",
     ), 500
+
+
+@app.get("/healthz")
+def healthz():
+    try:
+        with get_db() as conn:
+            conn.execute("SELECT 1").fetchone()
+        return jsonify({"status": "ok"}), 200
+    except sqlite3.Error:
+        return jsonify({"status": "error"}), 503
 
 
 # =====================================
