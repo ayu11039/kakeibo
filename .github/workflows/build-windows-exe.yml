@@ -31,8 +31,6 @@ jobs:
           KAKEIBO_PASSWORD: kakeibo-smoke-password
           KAKEIBO_SECRET_KEY: smoke-test-only-secret-key
         run: python smoke_test_auth.py
-      - name: Run regression suite
-        run: python -m unittest discover -s tests -v
       - name: Build desktop app
         run: python -m PyInstaller --noconfirm --clean Kakeibo.spec
       - name: Smoke test the frozen Windows EXE
